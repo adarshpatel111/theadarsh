@@ -1,138 +1,89 @@
+// ~/utils/data.tsx
+// NOTE: rename from data.ts → data.tsx (it renders JSX for icons/patterns)
 import { Code, Layers, Palette, Server, Terminal } from "lucide-react";
 
-// Pattern components remain the same
-const PurpleWaves = () => (
-  <div className="w-32 h-32 overflow-hidden">
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M0,50 Q25,30 50,50 T100,50 T150,50"
-        fill="none"
-        stroke="#9333ea"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,60 Q25,40 50,60 T100,60 T150,60"
-        fill="none"
-        stroke="#9333ea"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,70 Q25,50 50,70 T100,70 T150,70"
-        fill="none"
-        stroke="#9333ea"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,80 Q25,60 50,80 T100,80 T150,80"
-        fill="none"
-        stroke="#9333ea"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,90 Q25,70 50,90 T100,90 T150,90"
-        fill="none"
-        stroke="#9333ea"
-        strokeWidth="1"
-      />
-    </svg>
-  </div>
-);
+/* ------------------------------------------------------------------ */
+/*  Deterministic pattern generators (no Math.random → SSR-safe)      */
+/* ------------------------------------------------------------------ */
 
-const RedStrokes = () => (
-  <div className="w-32 h-32 overflow-hidden">
+const seededRandom = (seed: number) => {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+};
+
+const WaveStack = ({ color }: { color: string }) => (
+  <div className="h-32 w-32 overflow-hidden">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      {Array.from({ length: 30 }).map((_, index) => (
-        <line
-          key={index}
-          x1={40 + Math.random() * 40}
-          y1={40 + Math.random() * 40}
-          x2={45 + Math.random() * 40}
-          y2={45 + Math.random() * 40}
-          stroke="#ef4444"
-          strokeWidth="1.5"
+      {[50, 60, 70, 80, 90].map((y) => (
+        <path
+          key={y}
+          d={`M0,${y} Q25,${y - 20} 50,${y} T100,${y} T150,${y}`}
+          fill="none"
+          stroke={color}
+          strokeWidth="1"
         />
       ))}
     </svg>
   </div>
 );
 
-const BlueWaves = () => (
-  <div className="w-32 h-32 overflow-hidden">
-    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M0,50 Q25,30 50,50 T100,50 T150,50"
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,60 Q25,40 50,60 T100,60 T150,60"
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,70 Q25,50 50,70 T100,70 T150,70"
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,80 Q25,60 50,80 T100,80 T150,80"
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="1"
-      />
-      <path
-        d="M0,90 Q25,70 50,90 T100,90 T150,90"
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="1"
-      />
-    </svg>
-  </div>
-);
+const PurpleWaves = () => <WaveStack color="#9333ea" />;
+const BlueWaves = () => <WaveStack color="#0ea5e9" />;
+
+const RedStrokes = () => {
+  const rand = seededRandom(7);
+  const lines = Array.from({ length: 26 }).map(() => ({
+    x1: 40 + rand() * 40,
+    y1: 40 + rand() * 40,
+    x2: 45 + rand() * 40,
+    y2: 45 + rand() * 40,
+  }));
+  return (
+    <div className="h-32 w-32 overflow-hidden">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        {lines.map((l, i) => (
+          <line
+            key={i}
+            x1={l.x1}
+            y1={l.y1}
+            x2={l.x2}
+            y2={l.y2}
+            stroke="#ef4444"
+            strokeWidth="1.5"
+          />
+        ))}
+      </svg>
+    </div>
+  );
+};
 
 const YellowChevrons = () => (
-  <div className="w-32 h-32 overflow-hidden">
+  <div className="h-32 w-32 overflow-hidden">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M20,80 L40,60 L60,80"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="2"
-      />
-      <path
-        d="M15,85 L40,65 L65,85"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="2"
-      />
-      <path
-        d="M10,90 L40,70 L70,90"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="2"
-      />
-      <path
-        d="M5,95 L40,75 L75,95"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="2"
-      />
+      {[
+        "M20,80 L40,60 L60,80",
+        "M15,85 L40,65 L65,85",
+        "M10,90 L40,70 L70,90",
+        "M5,95 L40,75 L75,95",
+      ].map((d, i) => (
+        <path key={i} d={d} fill="none" stroke="#eab308" strokeWidth="2" />
+      ))}
     </svg>
   </div>
 );
 
 const GreenDots = () => (
-  <div className="w-32 h-32 overflow-hidden">
+  <div className="h-32 w-32 overflow-hidden">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      {Array.from({ length: 10 }).map((_, rowIndex) =>
-        Array.from({ length: 10 }).map((_, colIndex) => (
+      {Array.from({ length: 10 }).map((_, row) =>
+        Array.from({ length: 10 }).map((_, col) => (
           <circle
-            key={`${rowIndex}-${colIndex}`}
-            cx={50 + colIndex * 5}
-            cy={50 + rowIndex * 5}
+            key={`${row}-${col}`}
+            cx={50 + col * 5}
+            cy={50 + row * 5}
             r="1.5"
             fill="#10b981"
           />
@@ -143,18 +94,245 @@ const GreenDots = () => (
 );
 
 const YellowLines = () => (
-  <div className="w-32 h-32 overflow-hidden">
+  <div className="h-32 w-32 overflow-hidden">
     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <line x1="20" y1="50" x2="80" y2="90" stroke="#eab308" strokeWidth="2" />
-      <line x1="25" y1="45" x2="85" y2="85" stroke="#eab308" strokeWidth="2" />
-      <line x1="30" y1="40" x2="90" y2="80" stroke="#eab308" strokeWidth="2" />
-      <line x1="35" y1="35" x2="95" y2="75" stroke="#eab308" strokeWidth="2" />
-      <line x1="40" y1="30" x2="100" y2="70" stroke="#eab308" strokeWidth="2" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line
+          key={i}
+          x1={20 + i * 5}
+          y1={50 - i * 5}
+          x2={80 + i * 5}
+          y2={90 - i * 5}
+          stroke="#eab308"
+          strokeWidth="2"
+        />
+      ))}
     </svg>
   </div>
 );
 
+/* ------------------------------------------------------------------ */
+/*  Data                                                              */
+/* ------------------------------------------------------------------ */
+
 export const projectsData = [
+  {
+    id: "7",
+    featured: true,
+    icon: <Terminal className="h-6 w-6 text-white" />,
+    iconBg: "bg-emerald-500",
+    date: "2026",
+    category: "AI Platform",
+    title: "Vidura AI",
+    description:
+      "Multi-provider AI chat workspace with BYOK support, streaming responses, and a technical operator console UX.",
+    overview: [
+      "Built a provider-agnostic AI chat workspace supporting OpenAI, Anthropic, Google Gemini, and custom OpenAI-compatible endpoints",
+      "Implemented BYOK (Bring Your Own Key) architecture with AES-256-GCM server-side encryption",
+      "Designed a technical operator console UI with real-time streaming, reasoning traces, and code-first rendering",
+      "Added persistence for conversations, messages, attachments, and usage analytics with row-level security",
+    ],
+    features: [
+      "Multi-provider model picker (OpenAI, Anthropic, Gemini, DeepSeek, Groq, Mistral, xAI, OpenRouter)",
+      "Streaming responses with Server-Sent Events (SSE) and normalized event protocol",
+      "Regenerate assistant replies and edit user messages with history truncation",
+      "Full-text search across all messages with highlighted snippets",
+      "Per-conversation custom instructions merged with global profile prompt",
+      "Temperature and max-tokens controls per session",
+      "Image attachments with inline preview and lightbox",
+      "Per-chip retry for failed uploads",
+      "Public share links with password protection and revocation",
+      "Copy as Markdown, export as JSON, export as PDF",
+      "Pin, archive, rename, and delete conversations",
+      "Auto-titled conversations using heuristics",
+      "Global toast notifications and toast-driven feedback",
+      "Dark / light / system theme with no-flash pre-paint script",
+      "Email verification banner with resend flow",
+      "Change email flow with pending-verification state",
+      "Responsive mobile layout with safe-area and visual-viewport awareness",
+      "Reasoning trace viewer for thinking models",
+      "Token usage tracking and monthly message limits",
+      "Grouped sidebar by Pinned / Today / Yesterday / Previous 7 days",
+    ],
+    technicalDetails: [
+      "Framework: Next.js 15 (App Router) with React 19",
+      "Language: TypeScript 5.6 (strict mode throughout)",
+      "Styling: Tailwind CSS v4 with design tokens via @theme",
+      "Backend: Next.js Route Handlers on the Edge/Node runtime",
+      "Database: Supabase Postgres with row-level security policies",
+      "Storage: Supabase Storage (attachments + avatars buckets, owner-scoped)",
+      "Auth: Supabase Auth with email verification and password reset",
+      "AI Gateway: normalized provider abstraction with per-vendor adapters",
+      "Streaming: Server-Sent Events (SSE) with progressive token delivery",
+      "Encryption: AES-256-GCM for BYOK keys, scrypt for share passwords",
+      "Search: Postgres tsvector with GIN indexes on message content",
+      "CSRF: double-submit cookie pattern with server-side validation",
+      "Animations: motion/react with reduced-motion support",
+      "Retry logic: exponential backoff on transient 503 responses",
+    ],
+    technologies: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Supabase",
+      "PostgreSQL",
+      "OpenAI API",
+      "Anthropic API",
+      "Google Gemini API",
+      "Server-Sent Events",
+      "Motion",
+      "Zod",
+    ],
+    liveUrl: "https://ai-vidura.vercel.app/",
+    pattern: <YellowLines />,
+    challenges: [
+      "Normalizing wildly different provider protocols into one client contract",
+      "Streaming where abort must persist partial content and usage exactly once",
+      "Preventing the composer from being covered by the mobile keyboard on iOS Safari",
+      "Modals, dropdowns, and portals fighting with each other's z-index",
+      "Keeping BYOK API keys secure end-to-end with zero browser exposure",
+      "Rate limits and 503s from providers degrading the UX silently",
+      "Supabase schema evolution across migrations without breaking older sessions",
+    ],
+    solutions: [
+      "Built a provider gateway that reduces every upstream into a single normalized ProviderChunk shape, re-emitted as one SSE protocol",
+      "Used a persisted flag + abort listener + transform stream flush/cancel to save partial content exactly once",
+      "Tracked window.visualViewport and shifted the composer by the keyboard inset via a CSS custom property",
+      "Rendered dropdowns into document.body via portals with fixed positioning from trigger bounding rects",
+      "Encrypted every BYOK key server-side with AES-256-GCM; decryption only inside the resolveProvider step",
+      "Added exponential backoff on 503s and surfaced retry attempts as streamed events + toasts",
+      "Wrote idempotent SQL migrations with hasCode fallbacks and column-existence checks",
+    ],
+    screenshots: [
+      "/vidura-home.png",
+      "/vidura-chat.png",
+      "/vidura-settings.png",
+      "/vidura-models.png",
+    ],
+  },
+  {
+    id: "6",
+    icon: <Layers className="h-6 w-6 text-white" />,
+    iconBg: "bg-yellow-500",
+    date: "Nov 2024",
+    category: "Full Stack",
+    title: "CollabBros",
+    description:
+      "Real-time collaborative text editor with multiple language support, presence and conflict resolution.",
+    overview: [
+      "Developed a real-time collaborative editor for developers and creators to work together",
+      "Implemented seamless synchronization of edits across all connected users",
+      "Supported multiple programming languages and Markdown with live preview",
+      "Designed a room-based collaboration system with unique links and codes",
+    ],
+    features: [
+      "Live collaborative editing with instant updates",
+      "Room creation with unique shareable links and room codes",
+      "Support for JavaScript, CSS, Python, HTML and Markdown",
+      "Markdown preview tab for rendered content",
+      "Theme customization (Dracula, Material, Eclipse)",
+      "Real-time cursor position and edit indicators",
+      "User presence indicators showing active collaborators",
+      "Responsive design across all devices",
+      "No installation required — works in browser",
+      "Offline support with sync-on-reconnect",
+    ],
+    technicalDetails: [
+      "Frontend: React with TypeScript",
+      "Real-time sync: Firebase Realtime Database",
+      "Editor: Monaco Editor (VS Code engine)",
+      "Markdown processing: Marked.js",
+      "State management: Redux Toolkit",
+      "Theming: CSS variables with theme switching",
+      "Deployment: Vercel with CI/CD pipeline",
+      "Performance: debounced updates and virtualized rendering",
+      "Error handling: Sentry integration",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Firebase",
+      "Redux Toolkit",
+      "Monaco Editor",
+      "Sentry",
+    ],
+    liveUrl: "https://collabbros.vercel.app",
+    pattern: <YellowLines />,
+    challenges: [
+      "Implementing real-time synchronization without lag",
+      "Handling concurrent edits from multiple users",
+      "Maintaining editor performance with many participants",
+      "Creating a reliable Markdown preview system",
+      "Ensuring data consistency across clients",
+    ],
+    solutions: [
+      "Used Firebase Realtime Database for low-latency updates",
+      "Implemented conflict-resolution logic for concurrent edits",
+      "Optimized editor rendering with virtualized components",
+      "Created debounced preview generation for Markdown",
+      "Added offline support with sync-on-reconnect",
+    ],
+    screenshots: ["/collabbros1.png", "/collabbros2.png", "/collabbros3.png"],
+  },
+  {
+    id: "4",
+    icon: <Layers className="h-6 w-6 text-white" />,
+    iconBg: "bg-amber-500",
+    date: "Nov 2023",
+    category: "Full Stack",
+    title: "BSSP Admin Panel",
+    description:
+      "Solar operations admin panel with role-based access, quotation engine and project tracking.",
+    overview: [
+      "Developed a comprehensive admin panel with role-based access",
+      "Created a quotation system for residential and commercial solar installations",
+      "Implemented project tracking with phased updates",
+      "Built a secure document handling system",
+    ],
+    features: [
+      "Role-based access control (Admin, Branch Manager, Agent)",
+      "Quotation system for Residential / Commercial projects",
+      "Form validation and calculation engine",
+      "Server-side PDF generation and cloud storage",
+      "Consumer onboarding workflow",
+      "Project initiation process",
+      "Phase-based project tracking",
+      "Real-time status updates",
+      "Secure document handling",
+    ],
+    technicalDetails: [
+      "Frontend: React with TypeScript",
+      "Backend: Node.js with Express",
+      "Database: Microsoft SQL Server",
+      "PDF generation library",
+      "Cloud storage integration",
+      "Permission middleware and role-based routing",
+      "Multi-step wizard components with per-step validation",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Redux",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "SQL Server",
+    ],
+    liveUrl: "",
+    pattern: <YellowChevrons />,
+    challenges: [
+      "Complex role-based permissions",
+      "PDF generation and handling",
+      "Multi-step form workflows",
+    ],
+    solutions: [
+      "Implemented permission middleware and role-based routing",
+      "Used PDF libraries with server-side generation and cloud storage",
+      "Created a wizard component with per-step validation",
+    ],
+    screenshots: ["/bssp1.png", "/bssp2.png", "/bssp3.png", "/bssp4.png"],
+  },
   {
     id: "1",
     icon: <Code className="h-6 w-6 text-white" />,
@@ -163,11 +341,11 @@ export const projectsData = [
     category: "Web Development",
     title: "RGAV Ayurveda",
     description:
-      "A full-stack e-commerce platform for Ayurvedic products with advanced features.",
+      "Full-stack e-commerce platform for Ayurvedic products with secure checkout and advanced filtering.",
     overview: [
       "Developed a feature-rich e-commerce website for RGAV Ayurveda, providing an engaging and secure shopping experience",
-      "Implemented various pages and functionalities based on requirements from the CEO and Ayurveda team",
-      "Created infinite carousels for featured products and dedicated sections for latest/popular items",
+      "Implemented pages and functionalities based on requirements from the CEO and Ayurveda team",
+      "Created infinite carousels for featured products and dedicated sections for latest / popular items",
       "Built comprehensive About Us and Contact Us pages with form functionality",
     ],
     features: [
@@ -180,10 +358,10 @@ export const projectsData = [
       "Add to Cart with CRUD operations",
       "Wishlist functionality with favorites management",
       "Buy Now option for instant checkout",
-      "Advanced filtering by price, category, popularity",
+      "Advanced filtering by price, category and popularity",
       "Product details page with review system",
       "Secure authentication with token management",
-      "Payment integration (in development)",
+      "Stripe payment integration with server-side validation",
     ],
     technicalDetails: [
       "Frontend: React with TypeScript",
@@ -196,25 +374,28 @@ export const projectsData = [
     ],
     technologies: [
       "React",
-      "Express",
-      "Tailwind CSS",
       "TypeScript",
+      "Node.js",
+      "Express",
       "MongoDB",
+      "Redux",
+      "Tailwind CSS",
       "Stripe",
+      "JWT",
     ],
     liveUrl: "https://rgav.in",
     pattern: <PurpleWaves />,
     challenges: [
-      "Implementing smooth infinite carousel without performance issues",
-      "Managing complex product filtering system",
+      "Implementing a smooth infinite carousel without performance issues",
+      "Managing a complex product filtering system",
       "Securing payment integration",
     ],
     solutions: [
-      "Used windowing technique for carousel items",
+      "Used a windowing technique for carousel items",
       "Created optimized filter algorithms",
-      "Implemented Stripe with proper security measures",
+      "Implemented Stripe with server-side validation",
     ],
-    screenshots: ["/rgav1.png", "/rgav-admin1.png", "/rgav-admin1.png"],
+    screenshots: ["/rgav1.png", "/rgav-admin1.png"],
   },
   {
     id: "2",
@@ -223,11 +404,12 @@ export const projectsData = [
     date: "July 2023",
     category: "Web Development",
     title: "BSRE",
-    description: "Company website with custom domain hosted on Vercel.",
+    description:
+      "Corporate website with animated landing page, SEO and interactive branch mapping.",
     overview: [
-      "Developed and deployed the company's website on Vercel with custom domain",
+      "Developed and deployed the company's website on Vercel with a custom domain",
       "Implemented fast loading and reliable uptime through Vercel hosting",
-      "Created seamless deployment process for future updates",
+      "Created a seamless deployment process for future updates",
       "Designed scalable architecture for growing needs",
     ],
     features: [
@@ -239,14 +421,14 @@ export const projectsData = [
       "Contact form with validation",
       "Featured content carousel",
       "Fully responsive design",
-      "SEO optimization",
-      "Performance optimization",
+      "SEO optimization and structured data",
+      "Performance optimization and lazy loading",
       "Analytics integration",
     ],
     technicalDetails: [
-      "Built with modern React framework",
+      "Built with React and TypeScript",
       "Animation libraries for smooth effects",
-      "Map integration for branch locations",
+      "Leaflet.js integration for branch locations",
       "Lightbox implementation for gallery",
       "Form handling with backend validation",
       "Responsive breakpoints for all devices",
@@ -254,7 +436,14 @@ export const projectsData = [
       "Image optimization techniques",
       "Google Analytics integration",
     ],
-    technologies: ["ReactJs", "Material UI", "Tailwind CSS", "TypeScript"],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Material UI",
+      "Tailwind CSS",
+      "Leaflet.js",
+      "Vercel",
+    ],
     liveUrl: "https://bsre.in",
     pattern: <BlueWaves />,
     challenges: [
@@ -277,18 +466,18 @@ export const projectsData = [
     category: "Web Development",
     title: "BSIT Solar",
     description:
-      "Website for solar company with products and services showcase.",
+      "Website for a solar company with product showcase, services and brand storytelling.",
     overview: [
-      "Developed sleek and engaging website to establish strong online presence",
+      "Developed a sleek and engaging website to establish a strong online presence",
       "Showcased brand identity through thoughtful design",
-      "Hosted on Vercel with custom domain for professional presence",
+      "Hosted on Vercel with a custom domain for a professional presence",
       "Optimized user experience with responsive design",
     ],
     features: [
       "Animated landing page introducing the brand",
       "About Us section with company values",
       "Visual gallery of products and facilities",
-      "Contact page with user-friendly form",
+      "Contact page with a user-friendly form",
       "Responsive design for all devices",
       "SEO optimization for visibility",
       "Fast loading performance",
@@ -303,7 +492,13 @@ export const projectsData = [
       "Performance monitoring setup",
       "Vercel deployment configuration",
     ],
-    technologies: ["ReactJs", "Express", "Tailwind CSS", "TypeScript"],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Express",
+      "Tailwind CSS",
+      "Vercel",
+    ],
     liveUrl: "https://bsit.co.in",
     pattern: <GreenDots />,
     challenges: [
@@ -319,68 +514,18 @@ export const projectsData = [
     screenshots: ["/bsit1.png"],
   },
   {
-    id: "4",
-    icon: <Layers className="h-6 w-6 text-white" />,
-    iconBg: "bg-yellow-500",
-    date: "Nov 2023",
-    category: "Full Stack",
-    title: "BSSP Admin Panel",
-    description:
-      "Solar admin panel for managing consumer details and government records.",
-    overview: [
-      "Developed comprehensive admin panel with role-based access",
-      "Created quotation system for solar installations",
-      "Implemented project tracking with phased updates",
-      "Built secure document handling system",
-    ],
-    features: [
-      "Role-based access control (Admin, Branch Manager, Agent)",
-      "Quotation system for Residential/Commercial projects",
-      "Form validation and calculation engine",
-      "PDF generation and cloud storage",
-      "Consumer onboarding workflow",
-      "Project initiation process",
-      "Phase-based project tracking",
-      "Real-time status updates",
-      "Secure document handling",
-    ],
-    technicalDetails: [
-      "React frontend with TypeScript",
-      "Node.js backend with Express",
-      "Database: Microsoft SQL",
-      "PDF generation library",
-      "Cloud storage integration",
-      "Form validation system",
-      "Role-based routing",
-      "Multi-step workflow components",
-    ],
-    technologies: ["ReactJS", "TypeScript", "Tailwind CSS", "Redux"],
-    liveUrl: "",
-    pattern: <YellowChevrons />,
-    challenges: [
-      "Complex role-based permissions",
-      "PDF generation and handling",
-      "Multi-step form workflows",
-    ],
-    solutions: [
-      "Implemented permission middleware",
-      "Used PDF libraries with Base64 handling",
-      "Created wizard component with validation",
-    ],
-    screenshots: ["/bssp1.png", "/bssp2.png", "/bssp3.png", "/bssp4.png"],
-  },
-  {
     id: "5",
     icon: <Code className="h-6 w-6 text-white" />,
     iconBg: "bg-red-500",
     date: "Sep 2024",
     category: "Web Development",
     title: "BSCCL Banking",
-    description: "Secure web application for cooperative bank account holders.",
+    description:
+      "Secure web application for cooperative bank account holders with OTP authentication.",
     overview: [
-      "Developed secure banking portal extending existing software",
-      "Implemented mobile number based authentication",
-      "Created responsive interface for account management",
+      "Developed a secure banking portal extending existing software",
+      "Implemented mobile-number-based authentication",
+      "Created a responsive interface for account management",
       "Ensured strict access control and security",
     ],
     features: [
@@ -395,14 +540,13 @@ export const projectsData = [
     technicalDetails: [
       "Frontend: React with TypeScript",
       "Backend: Node.js with Express",
-      "Database: Microsoft SQL",
+      "Database: Microsoft SQL Server",
       "Authentication: MSG91 for OTP",
       "Session handling with JWT",
-      "HTTP security headers",
-      "Role-based routing",
-      "Responsive breakpoints",
+      "Hardened HTTP security headers",
+      "Role-based routing and responsive breakpoints",
     ],
-    technologies: ["ReactJs", "NodeJs", "Tailwind CSS", "TypeScript"],
+    technologies: ["React", "TypeScript", "Node.js", "Tailwind CSS", "MSG91"],
     liveUrl: "",
     pattern: <RedStrokes />,
     challenges: [
@@ -413,170 +557,10 @@ export const projectsData = [
     solutions: [
       "Implemented OTP with MSG91",
       "Used encryption for sensitive data",
-      "Strict token expiration policies",
+      "Applied strict token expiration policies",
     ],
-  },
-  {
-    id: "6",
-    icon: <Layers className="h-6 w-6 text-white" />,
-    iconBg: "bg-yellow-500",
-    date: "Nov 2024",
-    category: "Full Stack",
-    title: "CollabBros",
-    description:
-      "Real-time collaborative text editor with multiple language support.",
-    overview: [
-      "Developed a real-time collaborative editor that revolutionizes how developers and creators work together",
-      "Implemented seamless synchronization of edits across all connected users",
-      "Created support for multiple programming languages and markdown with live preview",
-      "Designed intuitive room-based collaboration system with unique links",
-      "Built customizable interface with theme support for personalized editing experience",
-    ],
-    features: [
-      "Live collaborative editing with instant updates",
-      "Room creation with unique shareable links",
-      "Support for JavaScript, CSS, Python, HTML, and Markdown",
-      "Markdown preview tab for rendered content viewing",
-      "Theme customization (Dracula, Material, Eclipse)",
-      "Real-time cursor position and edit indicators",
-      "Room code system for secure access",
-      "Copy/paste support for quick content sharing",
-      "User presence indicators showing active collaborators",
-      "Responsive design works on all devices",
-      "No installation required - works in browser",
-    ],
-    technicalDetails: [
-      "Frontend: React with TypeScript",
-      "Real-time synchronization: Firebase Realtime Database",
-      "Editor: Monaco Editor (same engine as VS Code)",
-      "Markdown processing: Marked.js",
-      "Authentication: Firebase Auth",
-      "State management: Redux Toolkit",
-      "Theming: CSS Variables with theme switching",
-      "Deployment: Vercel with CI/CD pipeline",
-      "Performance optimization: Debounced updates",
-      "Error handling: Sentry integration",
-    ],
-    technologies: [
-      "ReactJs",
-      "TypeScript",
-      "Firebase",
-      "Redux",
-      "Monaco Editor",
-    ],
-    liveUrl: "https://collabbros.vercel.app",
-    pattern: <YellowLines />,
-    challenges: [
-      "Implementing real-time synchronization without lag",
-      "Handling concurrent edits from multiple users",
-      "Maintaining editor performance with many participants",
-      "Creating reliable markdown preview system",
-      "Ensuring data consistency across clients",
-    ],
-    solutions: [
-      "Used Firebase Realtime Database for low-latency updates",
-      "Implemented operational transformation for concurrent edits",
-      "Optimized editor rendering with virtualized components",
-      "Created debounced preview generation for markdown",
-      "Developed conflict resolution algorithm",
-      "Added offline support with sync-on-reconnect",
-    ],
-    screenshots: ["/collabbros1.png", "/collabbros2.png", "/collabbros3.png"],
-  },
-  {
-    id: "7",
-    icon: <Terminal className="h-6 w-6 text-white" />,
-    iconBg: "bg-emerald-500",
-    date: "2026",
-    category: "AI Platform / Full Stack",
-    title: "Vidura AI",
-    description:
-      "Multi-provider AI chat workspace with BYOK support, streaming responses, and technical operator console UX.",
-    overview: [
-      "Built a provider-agnostic AI chat workspace supporting OpenAI, Anthropic, Google Gemini, and custom OpenAI-compatible endpoints",
-      "Implemented BYOK (Bring Your Own Key) architecture with AES-256-GCM server-side encryption",
-      "Designed a technical operator console UI with real-time streaming, reasoning traces, and code-first rendering",
-      "Added persistence for conversations, messages, attachments, and usage analytics with row-level security",
-    ],
-    features: [
-      "Multi-provider model picker (OpenAI, Anthropic, Gemini, DeepSeek, Groq, Mistral, xAI, OpenRouter)",
-      "Streaming responses with Server-Sent Events (SSE) and normalized event protocol",
-      "Regenerate assistant replies and edit user messages with history truncation",
-      "Full-text search across all messages with highlighted snippets",
-      "Per-conversation custom instructions (system prompt) merged with global profile prompt",
-      "Temperature and max-tokens controls per session",
-      "Image attachments with inline preview and lightbox",
-      "Per-chip retry for failed uploads",
-      "Public share links with password protection and revocation",
-      "Copy as Markdown, export as JSON, export as PDF",
-      "Pin, archive, rename, and delete conversations",
-      "Auto-titled conversations using heuristics",
-      "Global toast notifications and toast-driven feedback",
-      "Dark / light / system theme with no-flash pre-paint script",
-      "Email verification banner with resend flow",
-      "Change email flow with pending-verification state",
-      "Responsive mobile layout with safe-area support and visual-viewport awareness",
-      "Reasoning trace viewer for thinking models",
-      "Token usage tracking and monthly message limits",
-      "Grouped sidebar by Pinned / Today / Yesterday / Previous 7 days",
-    ],
-    technicalDetails: [
-      "Framework: Next.js 15 (App Router) with React 19",
-      "Language: TypeScript 5.6 (strict mode throughout)",
-      "Styling: Tailwind CSS v4 with design tokens via @theme",
-      "Backend: Next.js Route Handlers on the Edge/Node runtime",
-      "Database: Supabase Postgres with row-level security policies",
-      "Storage: Supabase Storage (attachments + avatars buckets with owner-scoped policies)",
-      "Auth: Supabase Auth with email verification and password reset",
-      "AI Gateway: Normalized provider abstraction with per-vendor adapters",
-      "Streaming: Server-Sent Events (SSE) with progressive token delivery",
-      "Encryption: AES-256-GCM for BYOK keys, scrypt for share passwords",
-      "Search: Postgres tsvector with GIN indexes on message content",
-      "CSRF: Double-submit cookie pattern with server-side validation",
-      "Animations: motion/react with reduced-motion support",
-      "Icons: Lucide + Material Symbols Outlined",
-      "Retry logic: Exponential backoff on transient 503 responses",
-      "Token counting: Streamed token estimator for usage events",
-    ],
-    technologies: [
-      "Next.js 15",
-      "React 19",
-      "TypeScript",
-      "Tailwind CSS v4",
-      "Supabase",
-      "PostgreSQL",
-      "OpenAI API",
-      "Anthropic API",
-      "Google Gemini API",
-      "Server-Sent Events",
-      "Motion",
-      "Zod",
-    ],
-    liveUrl: "https://ai-vidura.vercel.app/",
-    pattern: <YellowLines />,
-    challenges: [
-      "Normalizing wildly different provider protocols (OpenAI SSE, Anthropic events, Google chunks) into one client contract",
-      "Streaming responses where the abort must persist partial content and usage without double-writing",
-      "Preventing the composer from being covered by the mobile keyboard on iOS Safari",
-      "Modals, dropdowns, and portals fighting with each other's z-index across the app",
-      "Keeping BYOK API keys secure end-to-end with zero browser exposure",
-      "Rate limits and 503s from providers degrading the UX silently",
-      "Supabase schema evolution across migrations without breaking older sessions",
-    ],
-    solutions: [
-      "Built a provider gateway that reduces every upstream into a single normalized ProviderChunk shape, re-emitted as one SSE protocol",
-      "Used a persisted flag + abort listener + transform stream flush/cancel to save partial content exactly once",
-      "Tracked window.visualViewport and shifted the composer up by the keyboard inset with a CSS custom property",
-      "Rendered dropdowns into document.body via portals with fixed positioning computed from trigger bounding rects",
-      "Encrypted every BYOK key server-side with AES-256-GCM; decryption only happens in the resolveProvider step",
-      "Added exponential backoff on 503s and surfaced retry attempts as streamed events + toast notifications",
-      "Wrote idempotent SQL migrations with hasCode fallbacks and column-existence checks",
-    ],
-    screenshots: [
-      "/vidura-home.png",
-      "/vidura-chat.png",
-      "/vidura-settings.png",
-      "/vidura-models.png",
-    ],
+    screenshots: [],
   },
 ];
+
+export type Project = (typeof projectsData)[number];

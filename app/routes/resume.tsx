@@ -1,305 +1,926 @@
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
-import { FiDownloadCloud, FiMail, FiSmartphone } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  FiDownloadCloud,
+  FiMail,
+  FiPhone,
+  FiMapPin,
+  FiGithub,
+  FiLinkedin,
+  FiGlobe,
+  FiArrowUp,
+  FiArrowUpRight,
+} from "react-icons/fi";
 import type { Route } from "../+types/root";
 import { Button } from "~/components/ui/button";
 import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 
-export function meta({ }: Route.MetaArgs) {
+export function meta({}: Route.MetaArgs) {
   return [
     { title: "The Adarsh || Resume" },
-    { name: "description", content: "Welcome to Adarsh's PortFolio!" },
+    {
+      name: "description",
+      content:
+        "Resume of Adarsh Patel — Full Stack Developer building production MERN & Next.js applications with an AI engineering focus.",
+    },
   ];
 }
-const resume = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+/* ------------------------------------------------------------------ */
+/*  DATA                                                              */
+/* ------------------------------------------------------------------ */
+
+const profile = {
+  name: "Adarsh Patel",
+  role: "Full Stack Developer",
+  stack: "MERN · Next.js · AI Applications",
+  summary:
+    "Full Stack Developer with 3+ years of experience building and shipping production web applications on the MERN and Next.js stacks. Delivered e-commerce, banking, solar operations and marketing platforms for client businesses, owning features end to end from requirement gathering to deployment. Recent focus on AI application engineering: multi-provider LLM integration, streaming token delivery, BYOK key security, and usage metering. Strong in React and TypeScript on the front end; Node.js, PostgreSQL and MongoDB on the back end.",
+  email: "a.patel3348@gmail.com",
+  phone: "+91 7874319847",
+  location: "Vadodara, Gujarat, India",
+  github: "https://github.com/adarshpatel111",
+  linkedin: "https://linkedin.com/in/adarsh-patel-5b219a376",
+  website: "https://theadarsh.vercel.app",
+  resumeFile: "/adarsh's_Resume.pdf",
+};
+
+const stats = [
+  { value: "3+", label: "Years Experience" },
+  { value: "6", label: "Client Platforms" },
+  { value: "8", label: "AI Providers" },
+  { value: "20+", label: "Core Technologies" },
+];
+
+const NAV = [
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "education", label: "Education" },
+];
+
+const contacts = [
+  { icon: FiMail, label: profile.email, href: `mailto:${profile.email}` },
+  {
+    icon: FiPhone,
+    label: profile.phone,
+    href: `tel:${profile.phone.replace(/\s/g, "")}`,
+  },
+  { icon: FiMapPin, label: profile.location },
+  { icon: FiGithub, label: "GitHub", href: profile.github },
+  { icon: FiLinkedin, label: "LinkedIn", href: profile.linkedin },
+  { icon: FiGlobe, label: "Portfolio", href: profile.website },
+];
+
+const skillGroups = [
+  {
+    label: "Frontend",
+    items: [
+      "React",
+      "Next.js 15 (App Router)",
+      "React 19",
+      "TypeScript",
+      "JavaScript (ES6+)",
+      "Redux",
+      "Redux Toolkit",
+      "Tailwind CSS",
+      "Material UI",
+      "HTML5",
+      "CSS3",
+      "Monaco Editor",
+    ],
+  },
+  {
+    label: "Backend",
+    items: [
+      "Node.js",
+      "Express.js",
+      "Next.js Route Handlers",
+      "REST API Design",
+      "Server-Sent Events (SSE)",
+      "JWT & OTP Authentication",
+      "RBAC",
+      "PDF Generation",
+    ],
+  },
+  {
+    label: "AI / LLM",
+    wide: true,
+    items: [
+      "OpenAI API",
+      "Anthropic Claude API",
+      "Google Gemini API",
+      "OpenRouter",
+      "Groq",
+      "Mistral",
+      "DeepSeek",
+      "xAI",
+      "Multi-Provider Gateway",
+      "Streaming Responses",
+      "System Prompt Design",
+      "Reasoning Traces",
+      "Token Counting & Usage Metering",
+      "BYOK Architecture",
+    ],
+  },
+  {
+    label: "Databases",
+    items: [
+      "MongoDB",
+      "PostgreSQL",
+      "Supabase",
+      "Row-Level Security",
+      "tsvector / GIN Full-Text Search",
+      "Microsoft SQL Server",
+    ],
+  },
+  {
+    label: "Security",
+    items: [
+      "AES-256-GCM Encryption",
+      "scrypt Hashing",
+      "CSRF Protection (Double-Submit Cookie)",
+      "HTTP-Only Cookies",
+      "Security Headers",
+      "Token Expiry",
+      "RLS Policies",
+    ],
+  },
+  {
+    label: "DevOps & Tools",
+    items: [
+      "Git",
+      "GitHub Actions",
+      "Vercel",
+      "Render",
+      "Cloudflare",
+      "Firebase",
+      "Supabase",
+      "Sentry",
+      "Stripe",
+      "MSG91",
+      "Google Analytics",
+      "Leaflet.js",
+      "CI/CD",
+    ],
+  },
+];
+
+const experiences = [
+  {
+    position: "MERN Stack Developer",
+    company: "Bapa Sitaram Innovation and Technology",
+    location: "Vadodara, Gujarat",
+    duration: "May 2023 – Present",
+    points: [
+      "Delivered production web platforms for multiple client businesses (RGAV Ayurveda, BSRE, BSIT Solar, Yantram) using React, TypeScript, Node.js, Express, MongoDB and SQL Server, owning features from stakeholder requirement gathering through deployment.",
+      "Built a full e-commerce storefront (RGAV Ayurveda) with product catalogue, infinite carousel merchandising, advanced price/category/popularity filtering, cart and wishlist CRUD, a customer review system, and JWT authentication with HTTP-only cookies plus Stripe payment integration.",
+      "Engineered a solar operations admin panel (BSSP) with role-based access control across Admin, Branch Manager and Agent roles, a multi-step quotation engine for residential and commercial installations, server-side PDF generation with cloud storage, and phase-based project tracking.",
+      "Implemented an OTP-authenticated banking portal (BSCCL) for cooperative account holders using MSG91 and JWT sessions, with conditional page-level access control, automatic logout, and hardened HTTP security headers.",
+      "Optimized delivery of marketing sites (BSRE, BSIT Solar) with SEO metadata and structured data, image optimization and lazy loading, and Leaflet.js interactive branch mapping, deployed to Vercel on custom domains.",
+      "Worked across the full SDLC in a cross-functional team: API design, reusable component libraries, code review, debugging, testing and release maintenance.",
+    ],
+  },
+];
+
+const featuredProject = {
+  title: "Vidura AI — Multi-Provider AI Chat Workspace",
+  tag: "AI Platform",
+  link: "https://ai-vidura.vercel.app",
+  summary:
+    "A provider-agnostic AI chat workspace that unifies OpenAI, Anthropic, Gemini and OpenAI-compatible providers behind a single streaming protocol.",
+  tech: [
+    "Next.js 15",
+    "React 19",
+    "TypeScript",
+    "Tailwind CSS v4",
+    "Supabase",
+    "PostgreSQL",
+    "OpenAI",
+    "Anthropic",
+    "Google Gemini",
+    "Server-Sent Events",
+  ],
+  points: [
+    "Architected a provider-agnostic AI gateway that normalizes OpenAI SSE, Anthropic events and Gemini chunks into a single ProviderChunk contract, re-emitted to the client as one unified SSE protocol, so adding a model provider requires one adapter and no UI change.",
+    "Implemented BYOK (Bring Your Own Key) with AES-256-GCM server-side encryption; keys decrypt only inside the provider-resolution step and are never exposed to the browser.",
+    "Built abort-safe streaming persistence that saves partial assistant content and token usage exactly once, using a persisted flag, abort listener and transform-stream flush/cancel handling.",
+    "Shipped per-conversation system instructions merged with a global profile prompt, temperature and max-token controls, a reasoning-trace viewer for thinking models, and a streamed token estimator driving usage analytics and monthly message limits.",
+    "Delivered full-text message search on Postgres tsvector with GIN indexes and highlighted snippets, backed by row-level security across conversations, messages, attachments and usage.",
+    "Hardened the app with double-submit CSRF validation, scrypt-hashed share-link passwords, exponential backoff with streamed retry events on provider 503s, and idempotent SQL migrations.",
+  ],
+};
+
+const projects = [
+  {
+    title: "CollabBros — Real-Time Collaborative Code Editor",
+    link: "https://collabbros.vercel.app",
+    summary:
+      "Browser-based collaborative editor with room-based sessions, live presence and multi-cursor tracking.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Firebase Realtime DB",
+      "Monaco Editor",
+      "Redux Toolkit",
+      "Sentry",
+      "Vercel",
+    ],
+    points: [
+      "Built room-based sessions with shareable links and room codes, live user-presence indicators and multi-cursor position tracking.",
+      "Implemented conflict-resolution logic for concurrent multi-user edits, including offline support with sync-on-reconnect.",
+      "Added multi-language support (JavaScript, CSS, Python, HTML, Markdown) with debounced Markdown preview and virtualized rendering.",
+    ],
+  },
+  {
+    title: "BSSP Admin Panel — Solar Operations Platform",
+    summary:
+      "Multi-role operations panel for solar installations with a quotation engine and project tracking.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Redux",
+      "Node.js",
+      "Express",
+      "Microsoft SQL Server",
+    ],
+    points: [
+      "Built a multi-role panel (Admin, Branch Manager, Agent) with permission middleware and role-based routing.",
+      "Developed a quotation engine for residential and commercial installations with server-side PDF generation and cloud document storage.",
+      "Implemented a wizard-based multi-step form flow with per-step validation and real-time project status updates.",
+    ],
+  },
+  {
+    title: "RGAV Ayurveda — E-Commerce Platform",
+    link: "https://rgav.in",
+    summary:
+      "Full-stack Ayurvedic products storefront with cart, wishlist, reviews and secure checkout.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "Redux",
+      "Tailwind CSS",
+      "Stripe",
+      "JWT",
+    ],
+    points: [
+      "Built cart and wishlist CRUD, buy-now checkout, a product review system and advanced filtering by price, category and popularity.",
+      "Implemented JWT authentication in HTTP-only cookies with Stripe payments validated server-side.",
+      "Resolved carousel performance issues with a windowing technique and optimized the filter engine for large catalogues.",
+    ],
+  },
+  {
+    title: "BSRE & BSIT Solar — Corporate Websites",
+    link: "https://bsre.in",
+    summary:
+      "Responsive corporate sites with animated landing pages, SEO and interactive branch mapping.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Material UI",
+      "Tailwind CSS",
+      "Leaflet.js",
+      "Vercel",
+    ],
+    points: [
+      "Delivered animated landing pages, product showcases, image galleries with lightbox, validated contact forms, SEO metadata and structured data.",
+      "Integrated Leaflet.js interactive branch mapping with lazy loading and asset optimization for image-heavy pages.",
+    ],
+  },
+];
+
+const education = [
+  {
+    degree: "M.Sc. Information Technology",
+    institution: "ISTAR College, Anand, Gujarat",
+    period: "May 2021 – April 2023",
+  },
+  {
+    degree: "B.Sc. Information Technology",
+    institution: "N.V. Patel Science College, Anand, Gujarat",
+    period: "Jun 2018 – April 2021",
+  },
+];
+
+const certifications = [
+  {
+    title: "HTML, CSS, and JavaScript for Web Developers",
+    issuer: "Johns Hopkins University",
+    date: "Oct 2025",
+  },
+  {
+    title: "Introduction to Web Development",
+    issuer: "University of California, Davis",
+    date: "Aug 2022",
+  },
+  {
+    title: "Interactivity with JavaScript",
+    issuer: "University of Michigan",
+    date: "Aug 2022",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/*  SMALL BUILDING BLOCKS                                             */
+/* ------------------------------------------------------------------ */
+
+const Reveal = ({
+  children,
+  delay = 0,
+  y = 24,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+}) => (
+  <motion.div
+    className={className}
+    initial={{ opacity: 0, y }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-80px" }}
+    transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+  >
+    {children}
+  </motion.div>
+);
+
+const LinkOrDiv = ({
+  href,
+  className,
+  children,
+}: {
+  href?: string;
+  className: string;
+  children: ReactNode;
+}) =>
+  href ? (
+    <a href={href} target="_blank" rel="noreferrer" className={className}>
+      {children}
+    </a>
+  ) : (
+    <div className={className}>{children}</div>
+  );
+
+const Section = ({
+  id,
+  index,
+  title,
+  kicker,
+  children,
+}: {
+  id: string;
+  index: string;
+  title: string;
+  kicker?: string;
+  children: ReactNode;
+}) => (
+  <section
+    id={id}
+    className="scroll-mt-28 border-t border-primary/10 py-16 sm:py-20"
+  >
+    <Reveal>
+      <div className="mb-10 flex items-end justify-between gap-6">
+        <div>
+          <span className="font-mono text-[11px] tracking-[0.3em] text-primary/40">
+            {index}
+          </span>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            {title}
+          </h2>
+        </div>
+        {kicker && (
+          <span className="hidden pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40 sm:block">
+            {kicker}
+          </span>
+        )}
+      </div>
+    </Reveal>
+    {children}
+  </section>
+);
+
+/* ------------------------------------------------------------------ */
+/*  PAGE                                                              */
+/* ------------------------------------------------------------------ */
+
+const Resume = () => {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const [active, setActive] = useState("skills");
+  const [showTop, setShowTop] = useState(false);
+
+  /* active section tracking for the side rail */
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+
+    NAV.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  /* back-to-top visibility */
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleDownload = () => {
-    const fileUrl = "/adarsh's_Resume.pdf";
-    const fileName = "adarsh's_Resume.pdf";
-
-    // Create a temporary anchor element
     const link = document.createElement("a");
-    link.href = fileUrl;
-    link.download = fileName;
+    link.href = profile.resumeFile;
+    link.download = profile.resumeFile.split("/").pop() || "resume.pdf";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   return (
-    <div className="min-h-screen bg-background mt-20">
+    <div className="relative min-h-screen overflow-x-hidden bg-background text-primary">
+      {/* scroll progress */}
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1 bg-primary origin-left z-50"
+        className="fixed left-0 right-0 top-0 z-[60] h-[3px] origin-left bg-primary"
         style={{ scaleX }}
       />
 
-      <main className="max-w-6xl mx-auto px-4 py-20 relative">
-        <AnimatePresence>
-          {mounted && (
-            <motion.header
-              className="mb-20 text-center"
-              initial={{ opacity: 0, y: 40, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.8, type: "spring" }}
-            >
-              <h1 className="text-6xl font-bold mb-4 text-primary">
-                Adarsh Patel
-              </h1>
-              <div className="flex flex-col sm:flex-row justify-center gap-6 text-secondary">
-                <div className="flex items-center gap-2 text-primary">
-                  <FiMail className="text-primary" />
-                  <span>adarshpatel1012001@gmail.com</span>
-                </div>
-                <div className="flex items-center gap-2 text-primary">
-                  <FiSmartphone className="text-primary" />
-                  <span>8320018439</span>
-                </div>
-              </div>
-            </motion.header>
-          )}
-        </AnimatePresence>
+      {/* side rail (xl+) */}
+      <nav className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 xl:block">
+        <ul className="flex flex-col gap-5">
+          {NAV.map(({ id, label }) => (
+            <li key={id}>
+              <a href={`#${id}`} className="group flex items-center gap-3">
+                <span
+                  className={`h-px transition-all duration-300 ${
+                    active === id
+                      ? "w-8 bg-primary"
+                      : "w-4 bg-primary/30 group-hover:w-6 group-hover:bg-primary/60"
+                  }`}
+                />
+                <span
+                  className={`font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
+                    active === id
+                      ? "text-primary"
+                      : "text-primary/40 group-hover:text-primary/70"
+                  }`}
+                >
+                  {label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-        {/* Education Section */}
-        <Section title="Education">
-          <motion.div className="grid md:grid-cols-2 gap-8">
-            {educations.map((edu, i) => (
-              <Card key={i} index={i}>
-                <h3 className="text-xl font-bold text-primary">{edu.degree}</h3>
-                <p className="text-primary">{edu.institution}</p>
-                <div className="mt-4 flex justify-between text-primary">
-                  <span>{edu.date}</span>
-                  <span>{edu.gpa}</span>
-                </div>
-              </Card>
-            ))}
-          </motion.div>
-        </Section>
+      <main className="mx-auto w-full max-w-4xl px-5 pb-16 sm:px-8 2xl:max-w-5xl">
+        {/* ---------------- HERO ---------------- */}
+        <header className="relative pb-4 pt-28 sm:pt-32">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[34rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[110px]"
+          />
 
-        {/* Skills Section */}
-        <Section title="Skills">
-          <div className="flex flex-wrap gap-3">
-            {skills.map((skill, i) => (
-              <motion.span
-                key={skill}
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                transition={{ delay: i * 0.05 }}
-                className="px-4 py-2 rounded-full text-sm bg-primary/10 text-primary"
+          <motion.div
+            className="relative"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/80">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+              </span>
+              Open to opportunities
+            </span>
+
+            <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+              Adarsh <span className="text-primary/50">Patel</span>
+            </h1>
+
+            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-primary/60 sm:text-xs">
+              {profile.role} · {profile.stack}
+            </p>
+
+            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-primary/75 sm:text-base">
+              {profile.summary}
+            </p>
+
+            {/* contacts */}
+            <div className="mt-8 flex flex-wrap gap-2">
+              {contacts.map(({ icon: Icon, label, href }) =>
+                href ? (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/50 px-3 py-1.5 text-xs text-primary/80 transition-colors hover:border-primary/40 hover:bg-primary/10"
+                  >
+                    <Icon className="text-sm" />
+                    {label}
+                  </a>
+                ) : (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/50 px-3 py-1.5 text-xs text-primary/80"
+                  >
+                    <Icon className="text-sm" />
+                    {label}
+                  </span>
+                )
+              )}
+            </div>
+
+            {/* CTAs */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button
+                size="lg"
+                onClick={handleDownload}
+                className="cursor-pointer gap-2"
               >
-                {skill}
-              </motion.span>
+                <FiDownloadCloud className="text-lg" />
+                Download Resume
+              </Button>
+              <Link to="/projects">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="cursor-pointer gap-2"
+                >
+                  View All Projects
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* stats */}
+            <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-primary/10 bg-primary/10 sm:grid-cols-4">
+              {stats.map((s) => (
+                <div key={s.label} className="bg-background px-5 py-6">
+                  <div className="text-2xl font-bold tracking-tight sm:text-3xl">
+                    {s.value}
+                  </div>
+                  <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary/50">
+                    {s.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </header>
+
+        {/* ---------------- SKILLS ---------------- */}
+        <Section id="skills" index="01" title="Technical Skills" kicker="Stack">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {skillGroups.map((group, i) => (
+              <Reveal
+                key={group.label}
+                delay={i * 0.06}
+                className={group.wide ? "sm:col-span-2" : ""}
+              >
+                <div className="h-full rounded-2xl border border-primary/10 bg-card/50 p-6 transition-colors hover:border-primary/30">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary/70">
+                      {group.label}
+                    </h3>
+                    <span className="font-mono text-[10px] text-primary/30">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {group.items.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-md border border-primary/10 bg-primary/5 px-2.5 py-1 text-xs text-primary/80"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
             ))}
           </div>
         </Section>
 
-        {/* Experience Section */}
-        <Section title="Experience">
-          <div className="space-y-8">
+        {/* ---------------- EXPERIENCE ---------------- */}
+        <Section
+          id="experience"
+          index="02"
+          title="Work Experience"
+          kicker="Production"
+        >
+          <div className="relative">
+            <div className="absolute bottom-0 left-[7px] top-3 w-px bg-gradient-to-b from-primary/40 via-primary/15 to-transparent" />
+
             {experiences.map((exp, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                className="p-6 rounded-xl bg-card"
-              >
-                <h3 className="text-xl font-bold text-primary">
-                  {exp.position}
+              <Reveal key={i} className="relative pl-10">
+                <span className="absolute left-0 top-2 flex h-[15px] w-[15px] items-center justify-center rounded-full bg-background">
+                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+                </span>
+
+                <div className="rounded-2xl border border-primary/10 bg-card/50 p-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-xl font-bold tracking-tight">
+                      {exp.position}
+                    </h3>
+                    <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-primary/70">
+                      {exp.duration}
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm text-primary/60">
+                    {exp.company} · {exp.location}
+                  </p>
+
+                  <ul className="mt-5 space-y-3">
+                    {exp.points.map((point, j) => (
+                      <li
+                        key={j}
+                        className="flex gap-3 text-sm leading-relaxed text-primary/80"
+                      >
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-primary/50" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+
+        {/* ---------------- PROJECTS ---------------- */}
+        <Section id="projects" index="03" title="Selected Projects" kicker="Builds">
+          {/* featured */}
+          <Reveal>
+            <article className="relative overflow-hidden rounded-3xl border border-primary/15 bg-card/50">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl"
+              />
+              <div className="relative p-6 sm:p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-background">
+                    Featured
+                  </span>
+                  <span className="rounded-full border border-primary/20 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary/60">
+                    {featuredProject.tag}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
+                  {featuredProject.title}
                 </h3>
-                <p className="mb-4 text-primary">
-                  {exp.company} • {exp.duration}
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-primary/70">
+                  {featuredProject.summary}
                 </p>
-                <ul className="space-y-2 text-primary">
-                  {exp.points.map((point, j) => (
-                    <li key={j} className="flex items-start gap-2">
-                      <span className="text-primary">▹</span>
-                      {point}
+
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {featuredProject.points.map((p, i) => (
+                    <li
+                      key={i}
+                      className="flex gap-3 text-sm leading-relaxed text-primary/80"
+                    >
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-primary/50" />
+                      <span>{p}</span>
                     </li>
                   ))}
                 </ul>
-              </motion.div>
-            ))}
-            <p>
-              This experience section highlights the key technologies and skills
-              relevant to a junior MERM STACK developer role, showcasing
-              proficiency in React.js, Axios, React Router,Redux, Material-UI,
-              hooks, and IAM integration
-            </p>
-          </div>
-        </Section>
 
-        {/* Projects Section */}
-        <Section title="Projects">
-          <div className="grid md:grid-cols-2 gap-8">
-            {projects.map((project, i) => (
-              <Card key={i} index={i}>
-                <h3 className="text-lg font-bold text-primary">
-                  {project.title}
-                </h3>
-                <p className="mt-2 text-primary">{project.description}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.tech.map((tech, j) => (
+                <div className="mt-7 flex flex-wrap gap-2">
+                  {featuredProject.tech.map((t) => (
                     <span
-                      key={j}
-                      className="px-3 py-1 rounded-full text-xs bg-primary/10 text-primary"
+                      key={t}
+                      className="rounded-md border border-primary/10 bg-primary/5 px-2.5 py-1 font-mono text-[11px] text-primary/70"
                     >
-                      {tech}
+                      {t}
                     </span>
                   ))}
                 </div>
-              </Card>
+
+                <a
+                  href={featuredProject.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-primary transition-all hover:gap-3"
+                >
+                  Visit live app <FiArrowUpRight />
+                </a>
+              </div>
+            </article>
+          </Reveal>
+
+          {/* other projects */}
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {projects.map((p, i) => (
+              <Reveal key={p.title} delay={i * 0.07}>
+                <LinkOrDiv
+                  href={p.link}
+                  className="group flex h-full flex-col rounded-2xl border border-primary/10 bg-card/50 p-6 transition-all hover:-translate-y-1 hover:border-primary/30"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="text-lg font-bold leading-snug tracking-tight">
+                      {p.title}
+                    </h3>
+                    <FiArrowUpRight className="mt-1 shrink-0 text-primary/40 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                  </div>
+
+                  <p className="mt-2 text-sm text-primary/70">{p.summary}</p>
+
+                  <ul className="mt-4 space-y-2">
+                    {p.points.map((point, j) => (
+                      <li
+                        key={j}
+                        className="flex gap-2.5 text-sm leading-relaxed text-primary/75"
+                      >
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-primary/50" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                    {p.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="rounded-md border border-primary/10 bg-primary/5 px-2 py-0.5 font-mono text-[11px] text-primary/65"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </LinkOrDiv>
+              </Reveal>
             ))}
           </div>
 
-          {/* Centered Beautiful Button */}
-          <div className="flex justify-center mt-10">
-            <Link to={"/projects"}>
-              <Button size="lg" className="gap-2 text-lg cursor-pointer">
-                View All Projects <ArrowRight className="w-4 h-4" />
+          <div className="mt-10 flex justify-center">
+            <Link to="/projects">
+              <Button size="lg" className="cursor-pointer gap-2">
+                Explore All Projects
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </div>
         </Section>
 
-        {/* Download Button */}
-        <motion.div
-          className="fixed bottom-8 right-8 z-50"
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
+        {/* ---------------- EDUCATION + CERTIFICATIONS ---------------- */}
+        <Section
+          id="education"
+          index="04"
+          title="Education & Certifications"
+          kicker="Foundation"
         >
-          <button
-            onClick={handleDownload}
-            className="flex items-center cursor-pointer gap-2 px-6 py-3 rounded-full shadow-lg bg-background/80 backdrop-blur-sm border-2 border-primary text-primary hover:bg-primary/10 transition-colors duration-300"
-          >
-            <FiDownloadCloud className="text-xl" />
-            Download Resume
-          </button>
-        </motion.div>
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div>
+              <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-primary/50">
+                Education
+              </h3>
+              <div className="space-y-4">
+                {education.map((edu, i) => (
+                  <Reveal key={edu.degree} delay={i * 0.08}>
+                    <div className="rounded-2xl border border-primary/10 bg-card/50 p-5 transition-colors hover:border-primary/30">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="font-bold tracking-tight">
+                          {edu.degree}
+                        </h4>
+                        <span className="font-mono text-[10px] text-primary/40">
+                          {edu.period}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-primary/60">
+                        {edu.institution}
+                      </p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-primary/50">
+                Certifications
+              </h3>
+              <div className="space-y-3">
+                {certifications.map((c, i) => (
+                  <Reveal key={c.title} delay={i * 0.08}>
+                    <div className="flex items-start justify-between gap-4 rounded-xl border border-primary/10 bg-card/40 px-4 py-3.5 transition-colors hover:border-primary/30">
+                      <div>
+                        <p className="text-sm font-medium leading-snug">
+                          {c.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-primary/55">
+                          {c.issuer}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] text-primary/40">
+                        {c.date}
+                      </span>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Section>
+
+        {/* ---------------- FOOTER ---------------- */}
+        <footer className="border-t border-primary/10 pt-12">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xl font-bold tracking-tight">
+                Let&apos;s build something.
+              </p>
+              <p className="mt-1 text-sm text-primary/60">
+                Open to full-stack &amp; AI engineering roles.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/50 px-3 py-1.5 text-xs text-primary/80 transition-colors hover:border-primary/40 hover:bg-primary/10"
+              >
+                <FiMail className="text-sm" /> Email
+              </a>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/50 px-3 py-1.5 text-xs text-primary/80 transition-colors hover:border-primary/40 hover:bg-primary/10"
+              >
+                <FiGithub className="text-sm" /> GitHub
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card/50 px-3 py-1.5 text-xs text-primary/80 transition-colors hover:border-primary/40 hover:bg-primary/10"
+              >
+                <FiLinkedin className="text-sm" /> LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/30">
+            © {new Date().getFullYear()} Adarsh Patel
+          </p>
+        </footer>
       </main>
+
+      {/* ---------------- FLOATING ACTIONS ---------------- */}
+      <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end gap-3">
+        <AnimatePresence>
+          {showTop && (
+            <motion.button
+              key="top"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 bg-background/80 text-primary shadow-lg backdrop-blur transition-colors hover:bg-primary/10"
+            >
+              <FiArrowUp />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
+        <motion.button
+          onClick={handleDownload}
+          initial={{ y: 80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.5, type: "spring", stiffness: 120 }}
+          className="group flex cursor-pointer items-center gap-2 rounded-full border border-primary/25 bg-background/80 px-4 py-3 text-sm font-medium text-primary shadow-lg backdrop-blur transition-colors hover:bg-primary/10"
+        >
+          <FiDownloadCloud className="text-lg" />
+          <span className="hidden sm:inline">Download Resume</span>
+        </motion.button>
+      </div>
     </div>
   );
 };
-type SectionProps = {
-  title: string;
-  children: React.ReactNode;
-};
-// Reusable components
-const Section = ({ title, children }: SectionProps) => (
-  <motion.section
-    className="mb-20"
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, margin: "-100px" }}
-  >
-    <h2 className="text-3xl font-bold mb-8 text-primary">{title}</h2>
-    {children}
-  </motion.section>
-);
-type CardProps = {
-  children: React.ReactNode;
-  index: number;
-};
-const Card = ({ children, index }: CardProps) => (
-  <motion.div
-    className="p-6 rounded-xl bg-secondary"
-    initial={{ y: 50, opacity: 0 }}
-    whileInView={{ y: 0, opacity: 1 }}
-    transition={{ delay: index * 0.1 }}
-  >
-    {children}
-  </motion.div>
-);
 
-// Data arrays (same as before)
-const educations = [
-  {
-    degree: "M.Sc.IT",
-    institution: "ISTAR College, Anand, Gujarat",
-    date: "04/2023",
-    gpa: "7.62 GPA",
-  },
-  {
-    degree: "B.Sc.IT",
-    institution: "Natubhai V. Patel College, Anand, Gujarat",
-    date: "05/2021",
-    gpa: "8.30 GPA",
-  },
-];
-
-const skills = [
-  "HTML5",
-  "CSS3",
-  "BootStrap",
-  "JavaScript",
-  "ReactJS",
-  "ExpressJS",
-  "NextJS",
-  "MongoDB",
-  "Microsoft SQL Server",
-  "PostgresSQL",
-  "Firebase",
-  "Tailwind CSS",
-  "Material-UI",
-  "GitHub",
-  "Vercel",
-  "Render",
-  "Redux",
-  "Redux-Toolkit",
-  "React Router",
-  "Axios",
-  "REST API",
-  "Socket.io",
-];
-
-const experiences = [
-  {
-    position: "MERN STACK Developer",
-    company: "Bapa Sitaram Group of companies",
-    duration: "05/2023 - Present",
-    points: [
-      "Developed and maintained full-stack web applications using the MERN stack (MongoDB, Express.js, React.js, Node.js), enhancing performance and scalability.",
-      "Built interactive and responsive UIs with React.js, Material-UI, Redux, Axios, and React Router, ensuring smooth client-side functionality and cross-browser compatibility.",
-      "Leveraged functional components and React Hooks to optimize code reusability, maintainability, and improve development speed.",
-      "Implemented secure authentication and authorization flows using Identity and Access Management (IAM) solutions, JWT, and session handling on both frontend and backend.",
-      "Integrated RESTful APIs and MongoDB queries for dynamic data handling, CRUD operations, and real-time updates across applications.",
-      "Collaborated with cross-functional teams including designers, testers, and backend developers to gather requirements, debug issues, and meet project deadlines efficiently.",
-      "Participated in code reviews and version control (Git) practices to maintain high-quality, consistent code and support team productivity.",
-      "Built and deployed RGVA.in and RGAV Admin, a robust Ayurveda e-commerce platform with admin panel features, focusing on seamless user journeys and operational efficiency.",
-      "Designed and developed BSRE.in, a user-centric business site with enhanced navigation and performance, leading to higher customer engagement.",
-      "Continuously explored new trends in the JavaScript ecosystem to adopt best practices and propose innovative technical solutions.",
-    ],
-  },
-];
-
-const projects = [
-  {
-    title: "CollabBros – Real-Time Collaborative Code Editor",
-    description:
-      "Real-time collaborative code/text editor with WebSocket/Firebase sync",
-    tech: ["React", "TypeScript", "Firebase", "Socket.io"],
-  },
-  {
-    title: "RGAV.IN Ayurveda E-commerce",
-    description:
-      "Complete frontend website with admin panel for Ayurveda products",
-    tech: ["React", "Material-UI", "Axios", "JWT"],
-  },
-  {
-    title: "Shopping Center Project",
-    description: "Full e-commerce platform with inventory management",
-    tech: ["React", "Redux", "Express.js", "JWT"],
-  },
-  {
-    title: "CRM for Railway",
-    description: "Railway service CRM for material monitoring",
-    tech: ["PHP", "HTML5", "CSS3", "MySQL"],
-  },
-];
-
-export default resume;
+export default Resume;
