@@ -44,11 +44,6 @@ const HeroSection = () => {
           fill="white"
         />
 
-        {/* Editorial index — pinned to top-left corner */}
-        <div className="pointer-events-none absolute left-5 top-6 z-10 font-mono text-[11px] tracking-[0.3em] text-primary/35 sm:left-8 sm:top-8">
-          00 — Introduction
-        </div>
-
         <HeroSplitReveal />
       </div>
     </section>
