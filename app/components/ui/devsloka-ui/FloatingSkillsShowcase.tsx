@@ -1,241 +1,300 @@
-
+// ~/components/ui/devsloka-ui/FloatingSkillsShowcase.tsx
 import type React from "react";
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { cn } from "~/lib/utils";
+import { motion } from "framer-motion";
 import {
-  SiRemix,
-  SiHtml5,
-  SiJavascript,
-  SiTypescript,
-  SiExpress,
-  SiVite,
-  SiMui,
-  SiTailwindcss,
-  SiGithub,
-  SiFirebase,
-  SiReactrouter,
+  SiHtml5, SiJavascript, SiTypescript, SiExpress, SiVite,
+  SiMui, SiTailwindcss, SiFirebase, SiReactrouter,
 } from "react-icons/si";
 import { TbBrandNextjs, TbBrandRedux } from "react-icons/tb";
 import { RiCss3Fill } from "react-icons/ri";
 import { FaReact } from "react-icons/fa";
-import { BiLogoMongodb } from "react-icons/bi";
+import { BiLogoMongodb, BiLogoPostgresql } from "react-icons/bi";
 import { CgVercel } from "react-icons/cg";
-import { LinkPreview } from "./link-preview";
+import { cn } from "~/lib/utils";
 
-interface FeatureItemProps {
-  title: string;
-  icon: React.ReactNode;
+type Skill = {
+  name: string;
+  Icon: React.ComponentType<{ className?: string }>;
   color: string;
-  position: string;
-  delay: number;
-  previewLink: string;
-}
+  docs: string;
+};
 
-const featuresData: FeatureItemProps[] = [
+type Category = {
+  key: string;
+  label: string;
+  skills: Skill[];
+};
+
+const CATEGORIES: Category[] = [
   {
-    title: "HTML5",
-    icon: <SiHtml5 className="text-orange-500" />,
-    color: "bg-background",
-    position: " left-[7%] top-[25%] sm:left-[5%] md:top-[10%]",
-    delay: 0.1,
-    previewLink: "https://developer.mozilla.org/en-US/docs/Web/HTML",
+    key: "frontend",
+    label: "Frontend",
+    skills: [
+      { name: "React",      Icon: FaReact,       color: "text-sky-500",    docs: "https://react.dev" },
+      { name: "Next.js",    Icon: TbBrandNextjs, color: "text-primary",    docs: "https://nextjs.org" },
+      { name: "TypeScript", Icon: SiTypescript,  color: "text-blue-600",   docs: "https://typescriptlang.org" },
+      { name: "JavaScript", Icon: SiJavascript,  color: "text-yellow-500", docs: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" },
+    ],
   },
   {
-    title: "Redux",
-    icon: <TbBrandRedux className="text-purple-600" />,
-    color: "bg-background",
-    position: "left-[40%] top-[18%] sm:left-[33%] md:top-[10%]",
-    delay: 0.1,
-    previewLink: "https://redux.js.org/",
+    key: "backend",
+    label: "Backend",
+    skills: [
+      { name: "Express",    Icon: SiExpress,        color: "text-primary",   docs: "https://expressjs.com" },
+      { name: "MongoDB",    Icon: BiLogoMongodb,    color: "text-green-600", docs: "https://mongodb.com" },
+      { name: "PostgreSQL", Icon: BiLogoPostgresql, color: "text-sky-700",   docs: "https://postgresql.org" },
+      { name: "Firebase",   Icon: SiFirebase,       color: "text-amber-500", docs: "https://firebase.google.com" },
+    ],
   },
   {
-    title: "MongoDB",
-    icon: <BiLogoMongodb className="text-green-600" />,
-    color: "bg-background",
-    position: "right-[7%] top-[25%] sm:right-[33%] md:top-[10%]",
-    delay: 0.1,
-    previewLink: "https://www.mongodb.com/",
+    key: "ui",
+    label: "UI / Styling",
+    skills: [
+      { name: "HTML5",    Icon: SiHtml5,       color: "text-orange-500", docs: "https://developer.mozilla.org/en-US/docs/Web/HTML" },
+      { name: "CSS3",     Icon: RiCss3Fill,    color: "text-blue-500",   docs: "https://developer.mozilla.org/en-US/docs/Web/CSS" },
+      { name: "Tailwind", Icon: SiTailwindcss, color: "text-cyan-400",   docs: "https://tailwindcss.com" },
+      { name: "MUI",      Icon: SiMui,         color: "text-blue-500",   docs: "https://mui.com" },
+    ],
   },
   {
-    title: "CSS3",
-    icon: <RiCss3Fill className="text-blue-500" />,
-    color: "bg-background",
-    position: "right-[20%] top-[5%] sm:right-[5%] md:top-[10%]",
-    delay: 0.1,
-    previewLink: "https://developer.mozilla.org/en-US/docs/Web/CSS",
-  },
-  {
-    title: "Vite",
-    icon: <SiVite className="text-purple-500" />,
-    color: "bg-background",
-    position: "left-[5%] top-[45%] sm:left-[20%] md:top-[25%]",
-    delay: 0.2,
-    previewLink: "https://vitejs.dev/",
-  },
-  {
-    title: "ExpressJs",
-    icon: <SiExpress className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "right-[5%] top-[45%] sm:right-[20%] md:top-[25%]",
-    delay: 0.2,
-    previewLink: "https://expressjs.com/",
-  },
-  {
-    title: "Next JS",
-    icon: <TbBrandNextjs className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "left-[7%] top-[64%] sm:left-[15%] md:top-[45%]",
-    delay: 0.3,
-    previewLink: "https://nextjs.org/",
-  },
-  {
-    title: "React-Router",
-    icon: <SiReactrouter className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "left-[20%] top-[5%] sm:left-[0%] md:top-[35%]",
-    delay: 0.3,
-    previewLink: "https://reactrouter.com/",
-  },
-  {
-    title: "Vercel",
-    icon: <CgVercel className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "right-[10%] bottom-[25%] sm:right-[15%] md:bottom-[45%]",
-    delay: 0.3,
-    previewLink: "https://vercel.com/",
-  },
-  {
-    title: "Remix",
-    icon: <SiRemix className="text-blue-600" />,
-    color: "bg-background",
-    position:
-      "left-[0%] bottom-[0%] md:left-[40%] md:bottom-[10%]",
-    delay: 0.3,
-    previewLink: "https://remix.run/",
-  },
-  {
-    title: "Tailwind CSS",
-    icon: <SiTailwindcss className="text-cyan-400" />,
-    color: "bg-background",
-    position: "right-[90%] top-[2%] sm:right-[0%] md:top-[35%]",
-    delay: 0.3,
-    previewLink: "https://tailwindcss.com/",
-  },
-  {
-    title: "JavaScript",
-    icon: <SiJavascript className="text-yellow-500" />,
-    color: "bg-background",
-    position: "left-[20%] bottom-[10%] sm:left-[5%] md:bottom-[10%]",
-    delay: 0.5,
-    previewLink: "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
-  },
-  {
-    title: "React",
-    icon: <FaReact className="text-blue-500" />,
-    color: "bg-background",
-    position: "right-[0%] bottom-[0%] sm:right-[33%] md:bottom-[10%]",
-    delay: 0.5,
-    previewLink: "https://reactjs.org/",
-  },
-  {
-    title: "GitHub",
-    icon: <SiGithub className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "left-[40%] bottom-[18%] sm:left-[20%] md:bottom-[25%]",
-    delay: 0.4,
-    previewLink: "https://github.com/",
-  },
-  {
-    title: "FireBase",
-    icon: <SiFirebase className="text-black dark:text-white" />,
-    color: "bg-background",
-    position: "right-[0%] bottom-[100%] sm:right-[20%] md:bottom-[25%]",
-    delay: 0.4,
-    previewLink: "https://firebase.google.com/",
-  },
-  {
-    title: "TypeScript",
-    icon: <SiTypescript className="text-blue-600" />,
-    color: "bg-background",
-    position: "right-[25%] bottom-[10%] sm:right-[5%] md:bottom-[10%]",
-    delay: 0.5,
-    previewLink: "https://www.typescriptlang.org/",
+    key: "tooling",
+    label: "Tooling",
+    skills: [
+      { name: "Redux",  Icon: TbBrandRedux,  color: "text-purple-600", docs: "https://redux.js.org" },
+      { name: "Router", Icon: SiReactrouter, color: "text-red-500",    docs: "https://reactrouter.com" },
+      { name: "Vite",   Icon: SiVite,        color: "text-purple-500", docs: "https://vitejs.dev" },
+      { name: "Vercel", Icon: CgVercel,      color: "text-primary",    docs: "https://vercel.com" },
+    ],
   },
 ];
-export function FloatingSkillsShowcase() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
 
+const TOTAL_SKILLS = CATEGORIES.reduce((n, c) => n + c.skills.length, 0);
+
+/* ---------------- Tile shell ---------------- */
+
+function Tile({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   return (
-    <section
-      ref={containerRef}
-      className="container w-full mx-auto mt-5 md:mt-0 py-12 md:py-24 lg:py-32 relative overflow-hidden"
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={cn(
+        "group relative overflow-hidden rounded-2xl border border-primary/10 bg-card/50 p-5 transition-colors duration-300 hover:border-primary/25",
+        className,
+      )}
     >
-      <div className="absolute inset-0 bg-[url('/placeholder.svg?height=20&width=20')] bg-[length:20px_20px] opacity-[0.02] dark:opacity-[0.03] pointer-events-none" />
-
-      <div className="container px-4 md:px-6 relative">
-        <div className="relative min-h-[500px] md:min-h-[600px] lg:min-h-[700px]">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-transparent flex items-center justify-center"
-          >
-            <div className="w-36 h-36 sm:w-48 sm:h-48 md:w-64 md:h-64 lg:w-72 lg:h-72 rounded-full bg-background border border-border/50 shadow-lg flex items-center justify-center p-6 backdrop-blur-sm">
-              <div className="text-center">
-                <h3 className="text-lg md:text-2xl font-bold mb-2">Skills</h3>
-              </div>
-            </div>
-          </motion.div>
-
-          {featuresData.map((feature, index) => (
-            <FeatureItem key={index} {...feature} />
-          ))}
-        </div>
-      </div>
-    </section>
+      {children}
+    </motion.div>
   );
 }
 
-function FeatureItem({
-  title,
-  icon,
-  color,
-  position,
-  delay,
-  previewLink,
-}: FeatureItemProps) {
+/* ---------------- Section ---------------- */
+
+export function FloatingSkillsShowcase() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-      viewport={{ once: true }}
-      className={cn("absolute z-10", position)}
-    >
-      <LinkPreview url={previewLink} className="z-20">
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          className="flex items-center gap-0 md:gap-3 bg-background/80 backdrop-blur-sm border border-border/50 p-3 rounded-lg shadow-lg max-w-[150px] md:max-w-[200px]"
-        >
-          <div
-            className={cn(
-              "w-8 h-8 rounded-md flex items-center justify-center text-white shrink-0 text-3xl",
-              color
-            )}
-          >
-            {icon}
-          </div>
+    <section className="relative py-20 sm:py-24">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        {/* Editorial header */}
+        <div className="mb-12 flex items-end justify-between gap-6 border-t border-primary/10 pt-10">
           <div>
-            <h4 className="font-medium text-xs md:text-sm hidden md:flex">{title}</h4>
+            <span className="font-mono text-[11px] tracking-[0.3em] text-primary/35">
+              01 — Stack
+            </span>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              Toolchain
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-primary/65">
+              The tools I reach for every day, organised by layer. Click any
+              tile to open its docs.
+            </p>
           </div>
-        </motion.div>
-      </LinkPreview>
-    </motion.div>
+          <span className="hidden pb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40 sm:block">
+            {CATEGORIES.length} layers · {TOTAL_SKILLS} tools
+          </span>
+        </div>
+
+        {/* Bento grid */}
+        <div className="grid grid-cols-1 gap-3 [grid-auto-flow:dense] sm:grid-cols-2 lg:grid-cols-4">
+          {/* HERO — 2×2 */}
+          <Tile className="p-6 sm:col-span-2 sm:p-8 lg:col-span-2 lg:row-span-2">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl"
+            />
+
+            <div className="relative flex h-full flex-col">
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary/40">
+                Full Stack Developer
+              </span>
+
+              <h3 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight sm:text-4xl">
+                Building across
+                <br />
+                <span className="text-primary/50">the full stack.</span>
+              </h3>
+
+              {/* Category bars — label + inline icons */}
+              <div className="mt-8 space-y-3">
+                {CATEGORIES.map((cat, i) => (
+                  <motion.div
+                    key={cat.key}
+                    initial={{ opacity: 0, x: -8 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.2 + i * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex items-center gap-4"
+                  >
+                    <span className="w-24 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/50">
+                      {cat.label}
+                    </span>
+                    <div className="flex flex-1 flex-wrap items-center gap-2">
+                      {cat.skills.map((skill) => {
+                        const Icon = skill.Icon;
+                        return (
+                          <Icon
+                            key={skill.name}
+                            className={cn("h-5 w-5", skill.color)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </Tile>
+
+          {/* STAT — total tools */}
+          <Tile delay={0.1} className="sm:col-span-1 lg:col-span-1">
+            <div className="flex h-full flex-col justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40">
+                Total
+              </span>
+              <div>
+                <div className="text-4xl font-bold tracking-tight sm:text-5xl">
+                  {TOTAL_SKILLS}
+                </div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary/50">
+                  Tools in stack
+                </div>
+              </div>
+            </div>
+          </Tile>
+
+          {/* STAT — years of experience */}
+          <Tile delay={0.15} className="sm:col-span-1 lg:col-span-1">
+            <div className="flex h-full flex-col justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40">
+                Experience
+              </span>
+              <div>
+                <div className="text-4xl font-bold tracking-tight sm:text-5xl">
+                  3+
+                </div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary/50">
+                  Years production
+                </div>
+              </div>
+            </div>
+          </Tile>
+
+          {/* FOCUS — 2×1 */}
+          <Tile delay={0.2} className="sm:col-span-2 lg:col-span-2">
+            <div className="flex h-full flex-col">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40">
+                Currently exploring
+              </span>
+              <h4 className="mt-3 text-lg font-bold leading-snug tracking-tight">
+                AI applications
+              </h4>
+              <p className="mt-1.5 text-xs leading-relaxed text-primary/65">
+                Multi-provider LLM integration, streaming responses and BYOK
+                key security.
+              </p>
+              <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
+                {["OpenAI", "Claude", "Gemini", "DeepSeek", "Groq"].map((p) => (
+                  <span
+                    key={p}
+                    className="rounded-full border border-primary/15 bg-primary/5 px-2.5 py-0.5 font-mono text-[10px] text-primary/70"
+                  >
+                    {p}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Tile>
+
+          {/* CATEGORY TILES — 2×1 each */}
+          {CATEGORIES.map((cat, i) => (
+            <Tile
+              key={cat.key}
+              delay={0.25 + i * 0.05}
+              className="sm:col-span-2 lg:col-span-2"
+            >
+              <div className="mb-4 flex items-baseline justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/60">
+                  {cat.label}
+                </span>
+                <span className="font-mono text-[10px] text-primary/30">
+                  {String(cat.skills.length).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                {cat.skills.map((skill) => {
+                  const Icon = skill.Icon;
+                  return (
+                    <a
+                      key={skill.name}
+                      href={skill.docs}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group/skill flex flex-col items-center gap-1.5 rounded-lg p-2 transition-colors hover:bg-primary/5"
+                    >
+                      <Icon
+                        className={cn(
+                          "h-6 w-6 transition-transform duration-200 group-hover/skill:scale-110",
+                          skill.color,
+                        )}
+                      />
+                      <span className="text-center text-[10px] font-medium leading-tight text-primary/70 transition-colors group-hover/skill:text-primary">
+                        {skill.name}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </Tile>
+          ))}
+        </div>
+
+        {/* Footer strip */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-primary/45">
+          <span className="inline-flex items-center gap-2">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            </span>
+            All tools active
+          </span>
+          <span className="hidden sm:inline">
+            {CATEGORIES.length} layers · {TOTAL_SKILLS} tools
+          </span>
+          <span>Click any tile → docs</span>
+        </div>
+      </div>
+    </section>
   );
 }
