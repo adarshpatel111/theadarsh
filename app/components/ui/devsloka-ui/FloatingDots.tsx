@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from "react";
 
 interface Dot {
@@ -9,39 +8,12 @@ interface Dot {
 }
 
 export interface FloatingDotsProps {
-  /**
-   * Number of dots to render
-   * @default 50
-   */
   count?: number;
-  /**
-   * Color of the dots
-   * @default "white"
-   */
   color?: string;
-  /**
-   * Minimum radius of dots in pixels
-   * @default 1
-   */
   minRadius?: number;
-  /**
-   * Maximum radius of dots in pixels
-   * @default 3
-   */
   maxRadius?: number;
-  /**
-   * Minimum speed of dots
-   * @default 0.5
-   */
   minSpeed?: number;
-  /**
-   * Maximum speed of dots
-   * @default 2
-   */
   maxSpeed?: number;
-  /**
-   * Additional CSS class name
-   */
   className?: string;
 }
 
@@ -57,119 +29,143 @@ export function FloatingDots({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotsRef = useRef<Dot[]>([]);
   const animationRef = useRef<number | null>(null);
+  const mouseRef = useRef<{ x: number; y: number }>({ x: -9999, y: -9999 });
 
-  // Initialize dots
-  const initDots = (width: number, height: number) => {
-    const dots: Dot[] = [];
-    for (let i = 0; i < count; i++) {
-      dots.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * (maxRadius - minRadius) + minRadius,
-        speed: Math.random() * (maxSpeed - minSpeed) + minSpeed,
-      });
-    }
-    return dots;
+  // Deterministic PRNG — SSR-safe if ever server rendered
+  const seeded = (seed: number) => {
+    let s = seed;
+    return () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
   };
 
-  // Draw dots on canvas
-  const drawDots = (
-    ctx: CanvasRenderingContext2D,
-    dots: Dot[],
-    width: number,
-    height: number
-  ) => {
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = color;
-
-    dots.forEach((dot) => {
-      ctx.beginPath();
-      ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  };
-
-  // Update dots position
-  const updateDots = (dots: Dot[], width: number, height: number) => {
-    return dots.map((dot) => {
-      const y = dot.y - dot.speed;
-
-      // Reset position when dot goes off the top
-      if (y < -dot.radius * 2) {
-        return {
-          ...dot,
-          x: Math.random() * width,
-          y: height + dot.radius,
-        };
-      }
-
-      return {
-        ...dot,
-        y,
-      };
-    });
-  };
-
-  // Animation loop
-  const animate = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const width = canvas.width;
-    const height = canvas.height;
-
-    dotsRef.current = updateDots(dotsRef.current, width, height);
-    drawDots(ctx, dotsRef.current, width, height);
-
-    animationRef.current = requestAnimationFrame(animate);
-  };
-
-  // Handle resize
-  const handleResize = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    const { width, height } = parent.getBoundingClientRect();
-
-    canvas.width = width;
-    canvas.height = height;
-
-    // Reinitialize dots with new dimensions
-    dotsRef.current = initDots(width, height);
+  const initDots = (width: number, height: number): Dot[] => {
+    const rand = seeded(42);
+    return Array.from({ length: count }).map(() => ({
+      x: rand() * width,
+      y: rand() * height,
+      radius: rand() * (maxRadius - minRadius) + minRadius,
+      speed: rand() * (maxSpeed - minSpeed) + minSpeed,
+    }));
   };
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Set initial size
-    handleResize();
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    // Start animation
-    animationRef.current = requestAnimationFrame(animate);
+    const dpr = window.devicePixelRatio || 1;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
-    // Add resize listener
-    window.addEventListener("resize", handleResize);
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
 
-    // Cleanup
+      const { width, height } = parent.getBoundingClientRect();
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      dotsRef.current = initDots(width, height);
+    };
+
+    const draw = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const { width, height } = parent.getBoundingClientRect();
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = color;
+
+      dotsRef.current.forEach((dot) => {
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const update = (width: number, height: number) => {
+      const mouse = mouseRef.current;
+
+      dotsRef.current = dotsRef.current.map((dot) => {
+        let { x, y } = dot;
+        y -= dot.speed;
+
+        // Cursor repel — pushes dots away within 90px
+        const dx = x - mouse.x;
+        const dy = y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 90 && dist > 0) {
+          const force = (90 - dist) / 90;
+          x += (dx / dist) * force * 1.5;
+          y += (dy / dist) * force * 1.5;
+        }
+
+        // Wrap
+        if (y < -dot.radius * 2) {
+          y = height + dot.radius;
+          x = Math.random() * width;
+        }
+        if (x < -dot.radius * 2) x = width + dot.radius;
+        if (x > width + dot.radius * 2) x = -dot.radius;
+
+        return { ...dot, x, y };
+      });
+    };
+
+    const animate = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const { width, height } = parent.getBoundingClientRect();
+
+      update(width, height);
+      draw();
+      animationRef.current = requestAnimationFrame(animate);
+    };
+
+    resize();
+
+    if (prefersReducedMotion) {
+      // Static frame — draw once, no animation loop
+      draw();
+    } else {
+      animationRef.current = requestAnimationFrame(animate);
+    }
+
+    const onMouseMove = (e: MouseEvent) => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const onMouseLeave = () => {
+      mouseRef.current = { x: -9999, y: -9999 };
+    };
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseleave", onMouseLeave);
+
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      window.removeEventListener("resize", handleResize);
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseleave", onMouseLeave);
     };
   }, [count, color, minRadius, maxRadius, minSpeed, maxSpeed]);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`absolute inset-0 pointer-events-none ${className}`}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 ${className}`}
     />
   );
 }

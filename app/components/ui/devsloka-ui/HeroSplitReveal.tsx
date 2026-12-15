@@ -1,30 +1,26 @@
-
-import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
 import { Button } from "~/components/ui/button";
-import { useState, useEffect, useRef } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { TextEffect } from "./TextEffect";
 import { Link } from "react-router";
+import { useTheme } from "~/components/theme-provider"; // ← fixed import
+
+const stats = [
+  { value: "3+", label: "Years" },
+  { value: "7", label: "Projects" },
+  { value: "16", label: "Skills" },
+];
 
 export default function HeroSplitReveal() {
   const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
 
   return (
-    <motion.div
-      ref={containerRef}
-      className="container relative w-full mx-auto overflow-hidden"
-    >
-      {/* Background Pattern */}
-      <div className="absolute inset-0">
+    <motion.div className="relative w-full overflow-hidden">
+      {/* Background diagonal lines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern
@@ -52,261 +48,149 @@ export default function HeroSplitReveal() {
         </svg>
       </div>
 
-      {/* Split Content */}
-      <div className="w-full relative z-10 px-4 mx-auto">
-        <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
-          {/* Left Side */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col justify-center py-12"
+      <div className="relative z-10 mx-auto grid min-h-[calc(100svh-10rem)] max-w-6xl grid-cols-1 gap-8 px-5 lg:grid-cols-2 lg:gap-12 lg:px-8">
+        {/* LEFT */}
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col justify-center py-12 lg:py-16"
+        >
+          <span className="font-mono text-[11px] tracking-[0.3em] text-primary/40">
+            00 — Introduction
+          </span>
+
+          {/* status pill */}
+          <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs text-primary/80">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500/70" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            </span>
+            Hey, I&apos;m Adarsh
+          </span>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-4 flex justify-center items-center lg:justify-start"
-            >
-              <span className="inline-block px-4 py-1.5 text-sm font-medium rounded-full bg-primary/10 text-primary">
-                Hey I'm Adarsh !
-              </span>
-            </motion.div>
+            I build{" "}
+            <span className="text-primary/50">
+              <TextEffect
+                words={["modern", "interactive", "resilient"]}
+                effect="morph"
+                duration={2400}
+                textClassName="font-bold"
+              />
+            </span>
+            <br />
+            web applications.
+          </motion.h1>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl mb-6 text-center lg:text-left"
-            >
-              <motion.span
-                className="block"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-              >
-                I enjoy building
-              </motion.span>
-              <motion.span
-                className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600 dark:from-primary dark:to-purple-400"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4 }}
-              >
-                <TextEffect
-                  words={["Morden", "Interactive", "Awesome"]}
-                  className="rounded-lg text-primary -mb-2 lg:-mb-4 -ml-4"
-                  textClassName="font-bold"
-                  effect={"morph"}
-                  duration={3000}
-                />
-                Web Applications
-              </motion.span>
-            </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mt-6 max-w-xl text-sm leading-relaxed text-primary/70 sm:text-base"
+          >
+            Full Stack Developer with 3+ years of production experience on MERN
+            and Next.js. I&apos;ve shipped e-commerce, banking, solar
+            operations and AI platforms end to end. Recent focus on multi-
+            provider LLM integration, streaming, and BYOK key security.
+          </motion.p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              className="max-w-xl mb-8 text-sm lg:text-xl text-muted-foreground"
-            >
-              I skilled Front-End Developer with expertise in React.js, Redux,
-              and Material-UI.I have experience building user-centric websites
-              like RGAV.IN and bsre.in. I'm proficient in modern web
-              technologies and passionate about delivering high-quality,
-              responsive solutions.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-wrap gap-4"
-            >
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Link to={"/contact-me"}>
-                  <Button size="lg" className="gap-2 text-lg cursor-pointer">
-                    Contact Me <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </Link>
-              </motion.div>
-            </motion.div>
-
-            {/* Stats */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              className="grid grid-cols-3 gap-4 mt-16"
-            >
-              {[
-                { label: "Project", value: "15+" },
-                { label: "Experience", value: "2 Years" },
-                { label: "Skills", value: "14+" },
-              ].map((stat, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.8 + index * 0.1 }}
-                  className="text-center"
-                >
-                  <motion.div
-                    whileHover={{ y: -5 }}
-                    className="text-3xl font-bold text-foreground"
-                  >
-                    {stat.value}
-                  </motion.div>
-                  <div className="mt-1 text-sm text-muted-foreground">
-                    {stat.label}
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+            className="mt-8 flex flex-wrap gap-3"
+          >
+            <Button asChild size="lg" className="gap-2">
+              <Link to="/contact-me">
+                Get in touch
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="gap-2">
+              <Link to="/resume">View resume</Link>
+            </Button>
           </motion.div>
 
-          {/* Right Side */}
+          {/* Stats grid — same language as resume page */}
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative flex items-center justify-center py-12"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.6 }}
+            className="mt-14 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-primary/10 bg-primary/10"
           >
-            {/* Animated Code Preview */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-              className="relative w-full max-w-md"
-            >
-              <motion.div
-                className="p-6 overflow-hidden rounded-lg bg-card border shadow-xl"
-                whileHover={{ y: -5 }}
-                transition={{ type: "spring", stiffness: 300 }}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                    <div className="w-3 h-3 rounded-full bg-green-500" />
-                  </div>
-                  <div className="px-2 py-1 text-xs rounded bg-muted">
-                    adarsh.tsx
-                  </div>
+            {stats.map((s) => (
+              <div key={s.label} className="bg-background px-4 py-5">
+                <div className="text-2xl font-bold tracking-tight sm:text-3xl">
+                  {s.value}
                 </div>
-                <div className="font-mono text-sm text-muted-foreground p-4">
-                  <div className="mb-6">
-                    <div className="text-purple-500">
-                      <span className="text-green-500">import</span>{" "}
-                      <span className="text-blue-400">React</span>{" "}
-                      <span className="text-green-500">from</span>{" "}
-                      <span className="text-orange-400">'react'</span>
-                      <span className="text-white">;</span>
-                    </div>
-
-                    <div className="text-purple-500 mt-2">
-                      <span className="text-green-500">export const</span>{" "}
-                      <span className="text-yellow-500">
-                        TheAdarshPortfolio
-                      </span>{" "}
-                      <span className="text-white">=</span>{" "}
-                      <span>() =&gt; {"{"}</span>
-                    </div>
-
-                    <div className="mt-4 text-foreground pl-4">
-                      <span className="text-green-500">// Main Skills</span>
-                    </div>
-                    <ul className="list-disc list-inside pl-8 mt-2">
-                      <li>HTML5, CSS3, Tailwind CSS, Bootstrap</li>
-                      <li>JavaScript, ReactJS, Redux, React Router, Axios</li>
-                      <li>Material-UI, Shad-CN</li>
-                      <li>
-                        Node.js, ExpressJS, MongoDB, Microsoft SQL Server,
-                        PostgreSQL
-                      </li>
-                      <li>Socket.io, Firebase</li>
-                      <li>GitHub, Vercel, Render</li>
-                    </ul>
-
-                    <div className="text-purple-500">{"}"}</div>
-                  </div>
+                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-primary/50">
+                  {s.label}
                 </div>
-              </motion.div>
-
-              {/* Decorative elements */}
-              <motion.div
-                className="absolute -z-10 -top-6 -left-6 w-24 h-24 rounded-lg bg-primary/10"
-                animate={{
-                  rotate: [0, 10, 0],
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 5,
-                  repeat: Number.POSITIVE_INFINITY,
-                  ease: "easeInOut",
-                }}
-              />
-              <motion.div
-                className="absolute -z-10 -bottom-6 -right-6 w-24 h-24 rounded-lg bg-purple-500/10"
-                animate={{
-                  rotate: [0, -10, 0],
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 5,
-                  repeat: Number.POSITIVE_INFINITY,
-                  ease: "easeInOut",
-                  delay: 0.5,
-                }}
-              />
-            </motion.div>
-
-            {/* Floating elements */}
-            {[1, 2, 3, 4, 5].map((i) => (
-              <motion.div
-                key={i}
-                className={`absolute rounded-full ${
-                  theme === "dark" ? "bg-purple-500/10" : "bg-indigo-500/10"
-                }`}
-                style={{
-                  width: `${Math.random() * 100 + 20}px`,
-                  height: `${Math.random() * 100 + 20}px`,
-                  left: `${Math.random() * 80 + 10}%`,
-                  top: `${Math.random() * 80 + 10}%`,
-                }}
-                initial={{ opacity: 0 }}
-                animate={{
-                  opacity: [0.1, 0.3, 0.1],
-                  x: [0, Math.random() * 30 - 15, 0],
-                  y: [0, Math.random() * 30 - 15, 0],
-                }}
-                transition={{
-                  duration: Math.random() * 5 + 5,
-                  repeat: Number.POSITIVE_INFINITY,
-                  delay: Math.random() * 2,
-                  ease: "easeInOut",
-                }}
-              />
+              </div>
             ))}
           </motion.div>
-        </div>
+        </motion.div>
 
-        {/* Scroll indicator */}
+        {/* RIGHT — terminal card */}
         <motion.div
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-          animate={{
-            y: [0, 10, 0],
-          }}
-          transition={{
-            duration: 2,
-            repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
-          }}
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center justify-center py-12 lg:py-16"
         >
-          <ChevronDown className="w-6 h-6 text-muted-foreground" />
+          <div className="relative w-full max-w-md">
+            <motion.div
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 300 }}
+              className="overflow-hidden rounded-2xl border border-primary/10 bg-card/50 shadow-xl"
+            >
+              {/* title bar */}
+              <div className="flex items-center justify-between border-b border-primary/10 px-4 py-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary/40">
+                  adarsh.ts
+                </span>
+              </div>
+
+              {/* code */}
+              <pre className="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed sm:text-[13px]">
+{`const developer = {
+  name: "Adarsh Patel",
+  role: "Full Stack Developer",
+  stack: ["React", "Next.js", "Node", "MongoDB"],
+  focus: "AI applications",
+  security: ["JWT", "AES-256-GCM", "RLS"],
+  location: "Vadodara, IN",
+  status: "open to work",
+};`}
+              </pre>
+            </motion.div>
+
+            {/* decorative rings */}
+            <motion.div
+              aria-hidden="true"
+              className="absolute -left-6 -top-6 -z-10 h-24 w-24 rounded-full border border-primary/10"
+              animate={{ scale: [1, 1.05, 1], opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              aria-hidden="true"
+              className="absolute -bottom-6 -right-6 -z-10 h-24 w-24 rounded-full border border-primary/10"
+              animate={{ scale: [1, 1.05, 1], opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 6, repeat: Infinity, delay: 1, ease: "easeInOut" }}
+            />
+          </div>
         </motion.div>
       </div>
     </motion.div>
