@@ -31,16 +31,37 @@ export function meta({}: Route.MetaArgs) {
 
 export async function action({ request }: Route.ActionArgs) {
   const body = await request.formData();
-  const name = String(body.get("name") ?? "");
-  const email = String(body.get("email") ?? "");
-  const subject = String(body.get("subject") ?? "");
-  const message = String(body.get("message") ?? "");
+  const name = String(body.get("name") ?? "").trim();
+  const email = String(body.get("email") ?? "").trim();
+  const subject = String(body.get("subject") ?? "").trim();
+  const message = String(body.get("message") ?? "").trim();
+
+  // Server-side validation
+  if (!name || !email || !subject || !message) {
+    return { ok: false as const, error: "All fields are required." };
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return { ok: false as const, error: "Please provide a valid email." };
+  }
 
   try {
-    await sendEmail({ formData: { name, email, subject, message } });
-    return { ok: true, message: `Thanks, ${name}. Your message is on its way.` };
-  } catch {
-    return { ok: false, error: "Could not send. Please email me directly." };
+    const result = await sendEmail({
+      formData: { name, email, subject, message },
+    });
+    console.log("[contact] email sent via", result.provider, "id:", result.id);
+    return {
+      ok: true as const,
+      message: `Thanks, ${name}. Your message is on its way.`,
+    };
+  } catch (err) {
+    console.error("[contact] sendEmail failed:", err);
+    return {
+      ok: false as const,
+      error:
+        err instanceof Error
+          ? `Could not send: ${err.message}`
+          : "Could not send. Please email me directly.",
+    };
   }
 }
 
