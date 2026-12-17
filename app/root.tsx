@@ -70,9 +70,64 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Bing Webmaster Tools */}
         <meta name="msvalidate.01" content="9FB1CA1F5B38EE3263D9BA10445882E6" />
 
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="The Adarsh | Developer Portfolio" />
+        <meta
+          property="og:description"
+          content="Explore my projects, development skills, experience and portfolio."
+        />
+        <meta property="og:url" content="https://theadarsh.vercel.app/" />
+        <meta
+          property="og:image"
+          content="https://theadarsh.vercel.app/og-image.png"
+        />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="The Adarsh | Developer Portfolio" />
+        <meta
+          name="twitter:description"
+          content="Explore my projects, skills and portfolio."
+        />
+        <meta
+          name="twitter:image"
+          content="https://theadarsh.vercel.app/og-image.png"
+        />
+
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Person",
+                  "@id": "https://theadarsh.vercel.app/#person",
+                  name: "Adarsh Patel",
+                  url: "https://theadarsh.vercel.app/",
+                  jobTitle: "Developer",
+                  sameAs: [
+                    "https://github.com/YOUR-GITHUB",
+                    "https://www.linkedin.com/in/YOUR-LINKEDIN",
+                  ],
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://theadarsh.vercel.app/#website",
+                  url: "https://theadarsh.vercel.app/",
+                  name: "The Adarsh",
+                  publisher: {
+                    "@id": "https://theadarsh.vercel.app/#person",
+                  },
+                },
+              ],
+            }),
+          }}
         />
 
         <Meta />
