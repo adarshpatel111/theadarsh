@@ -112,8 +112,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   url: "https://theadarsh.vercel.app/",
                   jobTitle: "Developer",
                   sameAs: [
-                    "https://github.com/YOUR-GITHUB",
-                    "https://www.linkedin.com/in/YOUR-LINKEDIN",
+                    "https://github.com/adarshpatel111",
+                    "https://www.linkedin.com/in/adarsh-patel-5b219a376",
                   ],
                 },
                 {
