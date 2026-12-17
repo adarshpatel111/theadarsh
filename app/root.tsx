@@ -33,6 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="google-site-verification" content="U0APrDoBEMEoh7yiVIazFE6L-RM7B2Td_B4noK_ns3I" />
         <Meta />
         <Links />
       </head>
