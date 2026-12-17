@@ -1,0 +1,30 @@
+
+# TheAdarsh
+
+> TheAdarsh is the personal portfolio website of Adarsh,
+> showcasing software development projects, technical skills,
+> professional experience and contact information.
+
+## Website
+
+- Homepage: https://theadarsh.vercel.app/
+- Projects: https://theadarsh.vercel.app/projects
+- Resume: https://theadarsh.vercel.app/resume
+- Contact: https://theadarsh.vercel.app/contact-me
+
+## Main Sections
+
+- Home: Personal introduction and portfolio overview.
+- Projects: Software development projects and case studies.
+- Resume: Professional experience, education and skills.
+- Contact: Contact and collaboration information.
+
+## Content Guidelines
+
+- Use the original page as the source of truth.
+- Do not invent professional experience or project details.
+- Refer to the individual project pages for technical details.
+
+## Important Links
+
+- Sitemap: https://theadarsh.vercel.app/sitemap.xml

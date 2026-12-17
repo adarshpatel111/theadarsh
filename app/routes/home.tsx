@@ -6,10 +6,60 @@ import { useTheme } from "~/components/theme-provider";
 import ProjectSection from "~/components/Home/ProjectSection";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "The Adarsh" },
-    { name: "description", content: "Welcome to Adarsh's PortFolio!" },
-    { icon: "/favicon.ico" },
+   return [
+    { title: "Adarsh Patel | Developer Portfolio" },
+    {
+      name: "description",
+      content:
+        "Explore Adarsh Patel's software development projects, technical skills, experience and portfolio."
+    },
+    {
+      name: "keywords",
+      content:
+        "Adarsh Patel, developer, software engineer, React, TypeScript, portfolio"
+    },
+    {
+      tagName: "link",
+      rel: "canonical",
+      href: "https://theadarsh.vercel.app/"
+    },
+    {
+      property: "og:type",
+      content: "website"
+    },
+    {
+      property: "og:title",
+      content: "Adarsh Patel | Developer Portfolio"
+    },
+    {
+      property: "og:description",
+      content:
+        "Explore my projects, technical skills and development work."
+    },
+    {
+      property: "og:url",
+      content: "https://theadarsh.vercel.app/"
+    },
+    {
+      property: "og:image",
+      content: "https://theadarsh.vercel.app/og-image.png"
+    },
+    {
+      name: "twitter:card",
+      content: "summary_large_image"
+    },
+    {
+      name: "twitter:title",
+      content: "Adarsh Patel | Developer Portfolio"
+    },
+    {
+      name: "twitter:description",
+      content: "Explore my development projects and portfolio."
+    },
+    {
+      name: "twitter:image",
+      content: "https://theadarsh.vercel.app/og-image.png"
+    }
   ];
 }
 
