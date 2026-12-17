@@ -20,11 +20,48 @@ import type { Route } from "../+types/root";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "The Adarsh || Contact" },
+    { title: "Adarsh Patel | Developer Portfolio" },
     {
       name: "description",
       content:
-        "Get in touch with Adarsh Patel — Full Stack Developer focused on MERN, Next.js and AI applications.",
+        "Explore Adarsh Patel's developer portfolio, software projects, technical skills and professional experience.",
+    },
+    {
+      tagName: "link",
+      rel: "canonical",
+      href: "https://theadarsh.vercel.app/",
+    },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "TheAdarsh" },
+    {
+      property: "og:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      property: "og:description",
+      content:
+        "Explore my software development projects, technical skills and experience.",
+    },
+    {
+      property: "og:url",
+      content: "https://theadarsh.vercel.app/",
+    },
+    {
+      property: "og:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
+    },
+    { name: "twitter:card", content: "summary_large_image" },
+    {
+      name: "twitter:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      name: "twitter:description",
+      content: "Explore my projects and development portfolio.",
+    },
+    {
+      name: "twitter:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
     },
   ];
 }

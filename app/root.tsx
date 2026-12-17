@@ -27,23 +27,64 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://theadarsh.vercel.app/#person",
+      name: "Adarsh Patel",
+      url: "https://theadarsh.vercel.app/",
+      image: "https://theadarsh.vercel.app/og-image.png",
+      mainEntityOfPage: "https://theadarsh.vercel.app/",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://theadarsh.vercel.app/#website",
+      name: "TheAdarsh",
+      url: "https://theadarsh.vercel.app/",
+      description: "Personal developer portfolio of Adarsh Patel.",
+      publisher: {
+        "@id": "https://theadarsh.vercel.app/#person",
+      },
+      inLanguage: "en",
+    },
+  ],
+};
+
+const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="google-site-verification" content="U0APrDoBEMEoh7yiVIazFE6L-RM7B2Td_B4noK_ns3I" />
+
+        {/* Google Search Console */}
+        <meta
+          name="google-site-verification"
+          content="U0APrDoBEMEoh7yiVIazFE6L-RM7B2Td_B4noK_ns3I"
+        />
+
+        {/* Bing Webmaster Tools */}
         <meta name="msvalidate.01" content="9FB1CA1F5B38EE3263D9BA10445882E6" />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
+
         <Meta />
         <Links />
       </head>
+
       <body>
         <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
-          <Navbar/>
-          <Toaster/>
+          <Navbar />
+          <Toaster />
           {children}
-          <Footer/>
+          <Footer />
           <ScrollRestoration />
           <Scripts />
         </ThemeProvider>

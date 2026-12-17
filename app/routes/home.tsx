@@ -6,60 +6,50 @@ import { useTheme } from "~/components/theme-provider";
 import ProjectSection from "~/components/Home/ProjectSection";
 
 export function meta({}: Route.MetaArgs) {
-   return [
+  return [
     { title: "Adarsh Patel | Developer Portfolio" },
     {
       name: "description",
       content:
-        "Explore Adarsh Patel's software development projects, technical skills, experience and portfolio."
-    },
-    {
-      name: "keywords",
-      content:
-        "Adarsh Patel, developer, software engineer, React, TypeScript, portfolio"
+        "Explore Adarsh Patel's developer portfolio, software projects, technical skills and professional experience.",
     },
     {
       tagName: "link",
       rel: "canonical",
-      href: "https://theadarsh.vercel.app/"
+      href: "https://theadarsh.vercel.app/",
     },
-    {
-      property: "og:type",
-      content: "website"
-    },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "TheAdarsh" },
     {
       property: "og:title",
-      content: "Adarsh Patel | Developer Portfolio"
+      content: "Adarsh Patel | Developer Portfolio",
     },
     {
       property: "og:description",
       content:
-        "Explore my projects, technical skills and development work."
+        "Explore my software development projects, technical skills and experience.",
     },
     {
       property: "og:url",
-      content: "https://theadarsh.vercel.app/"
+      content: "https://theadarsh.vercel.app/",
     },
     {
       property: "og:image",
-      content: "https://theadarsh.vercel.app/og-image.png"
+      content: "https://theadarsh.vercel.app/og-image.png",
     },
-    {
-      name: "twitter:card",
-      content: "summary_large_image"
-    },
+    { name: "twitter:card", content: "summary_large_image" },
     {
       name: "twitter:title",
-      content: "Adarsh Patel | Developer Portfolio"
+      content: "Adarsh Patel | Developer Portfolio",
     },
     {
       name: "twitter:description",
-      content: "Explore my development projects and portfolio."
+      content: "Explore my projects and development portfolio.",
     },
     {
       name: "twitter:image",
-      content: "https://theadarsh.vercel.app/og-image.png"
-    }
+      content: "https://theadarsh.vercel.app/og-image.png",
+    },
   ];
 }
 

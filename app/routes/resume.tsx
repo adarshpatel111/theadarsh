@@ -19,11 +19,48 @@ import { ArrowRight } from "lucide-react";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "The Adarsh || Resume" },
+    { title: "Adarsh Patel | Developer Portfolio" },
     {
       name: "description",
       content:
-        "Resume of Adarsh Patel — Full Stack Developer building production MERN & Next.js applications with an AI engineering focus.",
+        "Explore Adarsh Patel's developer portfolio, software projects, technical skills and professional experience.",
+    },
+    {
+      tagName: "link",
+      rel: "canonical",
+      href: "https://theadarsh.vercel.app/",
+    },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "TheAdarsh" },
+    {
+      property: "og:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      property: "og:description",
+      content:
+        "Explore my software development projects, technical skills and experience.",
+    },
+    {
+      property: "og:url",
+      content: "https://theadarsh.vercel.app/",
+    },
+    {
+      property: "og:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
+    },
+    { name: "twitter:card", content: "summary_large_image" },
+    {
+      name: "twitter:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      name: "twitter:description",
+      content: "Explore my projects and development portfolio.",
+    },
+    {
+      name: "twitter:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
     },
   ];
 }
@@ -429,7 +466,7 @@ const Resume = () => {
           if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
-      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
     );
 
     NAV.forEach(({ id }) => {
@@ -548,7 +585,7 @@ const Resume = () => {
                     <Icon className="text-sm" />
                     {label}
                   </span>
-                )
+                ),
               )}
             </div>
 
@@ -672,7 +709,12 @@ const Resume = () => {
         </Section>
 
         {/* ---------------- PROJECTS ---------------- */}
-        <Section id="projects" index="03" title="Selected Projects" kicker="Builds">
+        <Section
+          id="projects"
+          index="03"
+          title="Selected Projects"
+          kicker="Builds"
+        >
           {/* featured */}
           <Reveal>
             <article className="relative overflow-hidden rounded-3xl border border-primary/15 bg-card/50">

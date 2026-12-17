@@ -3,18 +3,57 @@ import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
-import ProjectCards, { ProjectSpotlight } from "~/components/Projects/project-cards";
+import ProjectCards, {
+  ProjectSpotlight,
+} from "~/components/Projects/project-cards";
 import { projectsData } from "~/utils/data";
 import { cn } from "~/lib/utils";
 import type { Route } from "../+types/root";
 
 export function meta({}: Route.MetaArgs) {
-  return [
-    { title: "The Adarsh || Projects" },
+ return [
+    { title: "Adarsh Patel | Developer Portfolio" },
     {
       name: "description",
       content:
-        "Selected work by Adarsh Patel — MERN, Next.js and AI application engineering projects.",
+        "Explore Adarsh Patel's developer portfolio, software projects, technical skills and professional experience.",
+    },
+    {
+      tagName: "link",
+      rel: "canonical",
+      href: "https://theadarsh.vercel.app/",
+    },
+    { property: "og:type", content: "website" },
+    { property: "og:site_name", content: "TheAdarsh" },
+    {
+      property: "og:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      property: "og:description",
+      content:
+        "Explore my software development projects, technical skills and experience.",
+    },
+    {
+      property: "og:url",
+      content: "https://theadarsh.vercel.app/",
+    },
+    {
+      property: "og:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
+    },
+    { name: "twitter:card", content: "summary_large_image" },
+    {
+      name: "twitter:title",
+      content: "Adarsh Patel | Developer Portfolio",
+    },
+    {
+      name: "twitter:description",
+      content: "Explore my projects and development portfolio.",
+    },
+    {
+      name: "twitter:image",
+      content: "https://theadarsh.vercel.app/og-image.png",
     },
   ];
 }
@@ -120,7 +159,10 @@ export default function Projects() {
           {/* stats */}
           <div className="relative mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-primary/10 bg-primary/10">
             {stats.map((s) => (
-              <div key={s.label} className="bg-background px-4 py-5 sm:px-5 sm:py-6">
+              <div
+                key={s.label}
+                className="bg-background px-4 py-5 sm:px-5 sm:py-6"
+              >
                 <div className="text-2xl font-bold tracking-tight sm:text-3xl">
                   {s.value}
                 </div>
